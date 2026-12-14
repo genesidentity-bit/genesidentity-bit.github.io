@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business card digitale</title>
+<meta name="claude:search" content="Biglietto da visita digitale per smartphone, su foto notturna di skyline in blu. Mostra nome, ruolo, contatti e un QR code che salva il contatto in rubrica. Include pulsanti per salvare o copiare la vCard. Simile a una digital business card o a un link-in-bio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#134380;--ink:#fff;--mute:#bccde4;--line:#56bfca}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#03295a;color:var(--ink);font:17px/1.5 "freight-sans-pro","Alegreya Sans",system-ui,sans-serif;overflow-x:clip;position:relative;min-height:100svh}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.photo{position:absolute;inset:0;background:url(bg.jpg) center top/cover no-repeat}
+.rings{position:absolute;left:50%;top:50%;width:min(150vw,110vh,1320px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;fill:none;stroke:#56bfca;stroke-width:3;stroke-opacity:.15}
+.rings path{vector-effect:non-scaling-stroke}
+.layout{position:relative;z-index:1;display:grid;gap:40px;max-width:1040px;margin:0 auto;padding:48px 20px;min-height:100svh;align-content:center}
+.brand{display:flex;align-items:center}
+main{width:100%;max-width:440px}
+.mark{display:block;width:260px;max-width:100%;height:auto}
+@media(min-width:860px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:80px;align-items:center}.brand{justify-content:center;transform:translateY(-100px)}.mark{width:320px}}
+h1{font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+.role{color:var(--mute);margin:0}
+ul{list-style:none;padding:0;margin:36px 0}
+li a{display:flex;justify-content:space-between;gap:12px;padding:12px 0;text-decoration:none;min-height:44px;align-items:baseline}
+li span{color:var(--mute);font-size:14px}
+li b{font-weight:500;text-align:end;overflow-wrap:anywhere}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:500 17px "freight-sans-pro","Alegreya Sans",sans-serif;min-height:48px;border-radius:999px;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg)}
+#copy{border-color:#56bfca}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.qr{margin:32px 0 0;display:flex;gap:18px;align-items:center}
+#qr{background:#fff;padding:10px;border-radius:8px;flex:none}
+#qr img,#qr canvas{display:block;width:120px;height:120px}
+.qr p{margin:0;font-size:14px;color:var(--mute);text-shadow:0 1px 6px rgba(19,67,128,.8)}
+#msg{min-height:22px;font-size:14px;color:var(--mute);margin:10px 0 0;text-align:center}
+.note{font-size:13px;color:var(--mute);margin:36px 0 0}
+</style>
+<div class="photo" aria-hidden="true"></div>
+<svg class="rings" viewBox="484 -2 172 172" aria-hidden="true"><path d="M633.656012,20.600947c17.58778,17.590383,20.977635,39.030271,18.495828,64.366184-2.633288,26.871381-10.664986,45.350583-22.70825,57.393931-12.040745,12.040661-30.522634,20.072358-57.391244,22.705563-25.338683,2.484578-46.574945-.704421-64.366268-18.495744-18.01972-18.019636-20.980322-39.0275-18.49566-64.366268,2.630433-26.868526,10.664818-45.350499,22.705563-57.39116,12.043264-12.043348,30.522466-20.075045,57.393931-22.70825,25.335828-2.481891,47.353512,1.483072,64.3661,18.495744Z"/></svg>
+<div class="layout">
+<div class="brand"><img class="mark" src="logo.svg" alt="Eneosis. Strategies. Policies. Regulation." width="1000" height="300"></div>
+<main>
+  <h1>Simone Mori</h1>
+  <p class="role">Managing partner</p>
+
+  <ul>
+    <li><a href="tel:+393296323833"><span>Telefono</span><b>+39 329 632 3833</b></a></li>
+    <li><a href="mailto:simone.mori@eneosis.com"><span>Email</span><b>simone.mori@eneosis.com</b></a></li>
+    <li><a href="https://eneosis.com"><span>Sito</span><b>eneosis.com</b></a></li>
+    <li><a href="https://www.linkedin.com/in/simone-mori/"><span>LinkedIn</span><b>in/simone-mori</b></a></li>
+    <li><a href="https://www.google.com/maps/search/?api=1&query=Via+di+Villa+Pepoli+23+00153+Roma"><span>Indirizzo</span><b>Via di Villa Pepoli 23<br>00153 Rome</b></a></li>
+  </ul>
+
+  <div class="btns">
+    <button class="pri" id="save">Salva contatto</button>
+    <button id="copy">Copia vCard</button>
+  </div>
+  <p id="msg" role="status"></p>
+
+  <div class="qr">
+    <div id="qr"></div>
+    <p>Inquadra con la fotocamera.<br>Il contatto si salva in rubrica.</p>
+  </div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const p={first:"Simone",last:"Mori",org:"Eneosis",title:"Managing partner",tel:"+393296323833",email:"simone.mori@eneosis.com",url:"https://eneosis.com"};
+const vcf=["BEGIN:VCARD","VERSION:3.0",`N:${p.last};${p.first};;;`,`FN:${p.first} ${p.last}`,`ORG:${p.org}`,`TITLE:${p.title}`,`TEL;TYPE=CELL:${p.tel}`,`EMAIL:${p.email}`,`URL:${p.url}`,"X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/simone-mori/","ADR;TYPE=WORK:;;Via di Villa Pepoli 23;Roma;;00153;Italia","END:VCARD"].join("\r\n");
+const msg=document.getElementById("msg");
+const say=t=>{msg.textContent=t};
+
+try{new QRCode(document.getElementById("qr"),{text:vcf,width:240,height:240,colorDark:"#0b0b0b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){say("QR non disponibile.")}
+
+document.getElementById("save").addEventListener("click",()=>{
+  try{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([vcf],{type:"text/vcard"}));
+    a.download="simone-mori.vcf";a.click();
+    say("Se il download non parte, usa il QR o “Copia vCard”.");
+  }catch(e){say("Download bloccato in anteprima.")}
+});
+document.getElementById("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(vcf);say("vCard copiata.")}catch(e){say("Copia non riuscita.")}
+});
+}
+</script>
+</body>
+</html>
