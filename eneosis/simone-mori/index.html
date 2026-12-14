@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Business card digitale</title>
-<meta name="claude:search" content="Biglietto da visita digitale per smartphone, su foto notturna di skyline in blu. Mostra nome, ruolo, contatti e un QR code che salva il contatto in rubrica. Include pulsanti per salvare o copiare la vCard. Simile a una digital business card o a un link-in-bio.">
+<meta name="claude:search" content="Digital business card for smartphones, on a blue night skyline photo. Shows name, role, contacts and a QR code that saves the contact to the address book. Includes buttons to save or copy the vCard. Similar to a link-in-bio page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -52,22 +52,22 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   <p class="role">Managing partner</p>
 
   <ul>
-    <li><a href="tel:+393296323833"><span>Telefono</span><b>+39 329 632 3833</b></a></li>
+    <li><a href="tel:+393296323833"><span>Phone</span><b>+39 329 632 3833</b></a></li>
     <li><a href="mailto:simone.mori@eneosis.com"><span>Email</span><b>simone.mori@eneosis.com</b></a></li>
-    <li><a href="https://eneosis.com"><span>Sito</span><b>eneosis.com</b></a></li>
+    <li><a href="https://eneosis.com"><span>Website</span><b>eneosis.com</b></a></li>
     <li><a href="https://www.linkedin.com/in/simone-mori/"><span>LinkedIn</span><b>in/simone-mori</b></a></li>
-    <li><a href="https://www.google.com/maps/search/?api=1&query=Via+di+Villa+Pepoli+23+00153+Roma"><span>Indirizzo</span><b>Via di Villa Pepoli 23<br>00153 Rome</b></a></li>
+    <li><a href="https://www.google.com/maps/search/?api=1&query=Via+di+Villa+Pepoli+23+00153+Roma"><span>Address</span><b>Via di Villa Pepoli 23<br>00153 Rome</b></a></li>
   </ul>
 
   <div class="btns">
-    <button class="pri" id="save">Salva contatto</button>
-    <button id="copy">Copia vCard</button>
+    <button class="pri" id="save">Save contact</button>
+    <button id="copy">Copy vCard</button>
   </div>
   <p id="msg" role="status"></p>
 
   <div class="qr">
     <div id="qr"></div>
-    <p>Inquadra con la fotocamera.<br>Il contatto si salva in rubrica.</p>
+    <p>Scan with your camera.<br>The contact is saved to your address book.</p>
   </div>
 
 </main>
@@ -77,22 +77,22 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 <script>
 {
 const p={first:"Simone",last:"Mori",org:"Eneosis",title:"Managing partner",tel:"+393296323833",email:"simone.mori@eneosis.com",url:"https://eneosis.com"};
-const vcf=["BEGIN:VCARD","VERSION:3.0",`N:${p.last};${p.first};;;`,`FN:${p.first} ${p.last}`,`ORG:${p.org}`,`TITLE:${p.title}`,`TEL;TYPE=CELL:${p.tel}`,`EMAIL:${p.email}`,`URL:${p.url}`,"X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/simone-mori/","ADR;TYPE=WORK:;;Via di Villa Pepoli 23;Roma;;00153;Italia","END:VCARD"].join("\r\n");
+const vcf=["BEGIN:VCARD","VERSION:3.0",`N:${p.last};${p.first};;;`,`FN:${p.first} ${p.last}`,`ORG:${p.org}`,`TITLE:${p.title}`,`TEL;TYPE=CELL:${p.tel}`,`EMAIL:${p.email}`,`URL:${p.url}`,"X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/simone-mori/","ADR;TYPE=WORK:;;Via di Villa Pepoli 23;Rome;;00153;Italy","END:VCARD"].join("\r\n");
 const msg=document.getElementById("msg");
 const say=t=>{msg.textContent=t};
 
-try{new QRCode(document.getElementById("qr"),{text:vcf,width:240,height:240,colorDark:"#0b0b0b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){say("QR non disponibile.")}
+try{new QRCode(document.getElementById("qr"),{text:vcf,width:240,height:240,colorDark:"#0b0b0b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){say("QR code not available.")}
 
 document.getElementById("save").addEventListener("click",()=>{
   try{
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([vcf],{type:"text/vcard"}));
     a.download="simone-mori.vcf";a.click();
-    say("Se il download non parte, usa il QR o “Copia vCard”.");
-  }catch(e){say("Download bloccato in anteprima.")}
+    say("If the download does not start, use the QR code or “Copy vCard”.");
+  }catch(e){say("Download blocked in preview.")}
 });
 document.getElementById("copy").addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText(vcf);say("vCard copiata.")}catch(e){say("Copia non riuscita.")}
+  try{await navigator.clipboard.writeText(vcf);say("vCard copied.")}catch(e){say("Copy failed.")}
 });
 }
 </script>
