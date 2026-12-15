@@ -11,23 +11,23 @@
 :root{
 /* ===== Design system del pannello =====
    Scale tonali 50–900. Grigi caldi (non puri). Un solo colore d'azione: neutro 900.
-   Semantici: rosso errore, giallo avviso, verde successo, blu informazione.
-   Testi verificati WCAG AA su bianco: n-600 5,2:1 · red-600 6,4:1 · yel-800 6,7:1 · grn-800 6,6:1 · blu-700 7,5:1.
-   Bordi dei campi n-500 (3,8:1, componenti UI ≥ 3:1); linee decorative n-200. */
+   Semantici classici: rosso errore, arancio avviso, verde successo, blu informazione.
+   Ogni segnale = icona + testo + colore. Icone piene (600, verde 700) ≥ 3:1 su bianco.
+   Testi WCAG AA: n-600 5,2:1 · red-700 7,6:1 · ora-700 4,9:1 · grn-800 5,6:1 · blu-700 6,5:1. */
 /* neutral */ --n-50:#F8F7F7; --n-100:#EFEDEC; --n-200:#DEDAD8; --n-300:#C7C0BD; --n-400:#A89E99; --n-500:#8E817B; --n-600:#766B65; --n-700:#605752; --n-800:#48413D; --n-900:#2F2A28;
-/* red */ --red-50:#FDF2F3; --red-100:#FAE1E3; --red-200:#F4C2C6; --red-300:#ED979E; --red-400:#E35F6A; --red-500:#D43542; --red-600:#B52632; --red-700:#931F29; --red-800:#6D171E; --red-900:#480F14;
-/* yellow */ --yel-50:#FEFAF0; --yel-100:#FDF3DD; --yel-200:#FBE6BB; --yel-300:#F9D48B; --yel-400:#F6BD4C; --yel-500:#EDA71D; --yel-600:#CB8D10; --yel-700:#A5730D; --yel-800:#7B550A; --yel-900:#503807;
-/* green */ --grn-50:#F3FCF7; --grn-100:#E3F7ED; --grn-200:#C8EFDB; --grn-300:#A0E3C2; --grn-400:#6DD5A1; --grn-500:#3BCE85; --grn-600:#2CAF6E; --grn-700:#248F59; --grn-800:#1B6A42; --grn-900:#11452B;
-/* blue */ --blu-50:#F2F7FD; --blu-100:#E1ECFA; --blu-200:#C2DAF4; --blu-300:#97BFED; --blu-400:#5F9CE3; --blu-500:#3980D0; --blu-600:#2A69B2; --blu-700:#225691; --blu-800:#19406B; --blu-900:#102A46;
+/* red */ --red-50:#FCEEED; --red-100:#F9D8D7; --red-200:#F4B5B3; --red-300:#EE8A87; --red-400:#E75A55; --red-500:#E02F29; --red-600:#C4221C; --red-700:#A51C18; --red-800:#811612; --red-900:#590F0D;
+/* orange */ --ora-50:#FEF4EB; --ora-100:#FEE5D2; --ora-200:#FDCEAA; --ora-300:#FCB179; --ora-400:#FA9242; --ora-500:#F97510; --ora-600:#DB6206; --ora-700:#B85205; --ora-800:#904104; --ora-900:#632D03;
+/* green */ --grn-50:#EEFBF2; --grn-100:#DAF6E1; --grn-200:#B9EFC6; --grn-300:#8FE5A5; --grn-400:#62DA80; --grn-500:#39D05F; --grn-600:#2BB64D; --grn-700:#249941; --grn-800:#1C7833; --grn-900:#135323;
+/* blue */ --blu-50:#EDF5FD; --blu-100:#D6E8FA; --blu-200:#B1D4F6; --blu-300:#83BAF1; --blu-400:#519EEC; --blu-500:#2385E7; --blu-600:#1670CA; --blu-700:#135EAA; --blu-800:#0F4A85; --blu-900:#0A335C;
 /* ruoli */
 --bg:#fff;--soft:var(--n-50);--line:var(--n-200);--field:var(--n-500);
 --ink:var(--n-900);--mute:var(--n-600);
 --act:var(--n-900);--act-hover:var(--n-800);--on-act:#fff;
 --focus:var(--blu-600);
---err:var(--red-600);--err-bg:var(--red-50);
---warn:var(--yel-800);--warn-bg:var(--yel-50);
---ok:var(--grn-800);--ok-bg:var(--grn-50);
---info:var(--blu-700);--info-bg:var(--blu-50);
+--err:var(--red-700);--err-icon:var(--red-600);--err-bg:var(--red-50);
+--warn:var(--ora-700);--warn-icon:var(--ora-600);--warn-bg:var(--ora-50);
+--ok:var(--grn-800);--ok-icon:var(--grn-700);--ok-bg:var(--grn-50);
+--info:var(--blu-700);--info-icon:var(--blu-600);--info-bg:var(--blu-50);
 --font:"Montserrat",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -57,7 +57,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
 .msg.ok{background:var(--ok-bg);color:var(--ok)}
 .msg.info{background:var(--info-bg);color:var(--info)}
 .msg.warn{background:var(--warn-bg);color:var(--warn)}.msg.warn::before{content:"!"}
-.msg::before{font-weight:700}
+.msg::before{font-weight:700;flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;margin-top:1px}
+.msg.err::before{background:var(--err-icon)}.msg.ok::before{background:var(--ok-icon)}.msg.info::before{background:var(--info-icon)}.msg.warn::before{background:var(--warn-icon)}
 .msg.err::before{content:"✕"}.msg.ok::before{content:"✓"}.msg.info::before{content:"i"}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -116,8 +117,8 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .steps li{display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--mute)}
 .steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;flex:none}
 .steps li.run{color:var(--ink)}.steps li.run::before{border-color:var(--ink);border-top-color:transparent;animation:spin .8s linear infinite}
-.steps li.done{color:var(--ok)}.steps li.done::before{background:var(--ok);border-color:var(--ok)}
-.steps li.fail{color:var(--err)}.steps li.fail::before{background:var(--err);border-color:var(--err)}
+.steps li.done{color:var(--ok)}.steps li.done::before{background:var(--ok-icon);border-color:var(--ok-icon)}
+.steps li.fail{color:var(--err)}.steps li.fail::before{background:var(--err-icon);border-color:var(--err-icon)}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <section id="vList" hidden>
@@ -148,9 +149,9 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .ebar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
 .ebar h1{font-size:15px}
 .ebar .st{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
-.ebar .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.ebar .st.dirty{color:var(--warn)}.ebar .st.dirty::before{content:"!";width:14px;height:14px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;background:var(--warn)}
-.ebar .st.busy{color:var(--info)}.ebar .st.busy::before{background:var(--info)}
+.ebar .st{color:var(--ok)}.ebar .st::before{content:"✓";width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;background:var(--ok-icon)}
+.ebar .st.dirty{color:var(--warn)}.ebar .st.dirty::before{content:"!";background:var(--warn-icon)}
+.ebar .st.busy{color:var(--info)}.ebar .st.busy::before{content:"i";background:var(--info-icon)}
 .ebar .sp{flex:1}
 .cols{display:grid;grid-template-columns:270px minmax(340px,440px) minmax(0,1fr);min-height:0}
 .tree{border-right:1px solid var(--line);overflow:auto;padding:14px 10px 40px}
