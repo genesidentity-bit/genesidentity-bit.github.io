@@ -143,6 +143,11 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .tree .it.sel .grip{color:#ffffff88}
 .tree .ch{margin-top:8px}
 .tree .ch>.it{font-weight:600}
+.tree .chev{margin-left:auto;transition:transform .2s;font-size:16px;line-height:1;color:var(--mute)}
+.tree .ch.open .chev{transform:rotate(90deg)}
+.tree .it.sel .chev{color:#fff}
+.tree .cnt{font-size:11px;font-weight:500;color:var(--mute);min-width:18px;text-align:right}
+.tree .it.sel .cnt{color:#ffffffaa}
 .tree .tv .it{padding-left:22px}
 .tree .it.over{box-shadow:inset 0 2px 0 var(--info)}
 .tree .add{display:block;width:calc(100% - 22px);margin:4px 0 4px 22px;text-align:left;border:0;background:none;color:var(--mute);font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer}
@@ -289,7 +294,7 @@ $("#fNew").addEventListener("submit", async e=>{
 });
 
 /* ---------- editor ---------- */
-let REPO="", BRAND=null, MANUAL=null, SHA={}, SAVED={}, SEL={t:"brand"}, dirty=false, MEDIA={}, pvReady=false;
+let OPEN=new Set(), REPO="", BRAND=null, MANUAL=null, SHA={}, SAVED={}, SEL={t:"brand"}, dirty=false, MEDIA={}, pvReady=false;
 const codeOf = (ci,ti) => (MANUAL[ci].letter||"?")+String(ti+1).padStart(2,"0");
 const lab = c => c[0]+"."+c.slice(1);
 const blankT = () => ({title:"Nuova tavola",text:"",image:"",download:"",background:"bianco",specs:[],colors:[],font:""});
@@ -302,7 +307,7 @@ async function openEditor(repo){
   BRAND = JSON.parse(b64dec(bf.content)); MANUAL = JSON.parse(b64dec(mf.content));
   MANUAL.forEach(c=>{ c.tavole=c.tavole||[]; c.tavole.forEach(t=>{ t.specs=t.specs||[]; t.colors=t.colors||[]; }); });
   SHA = {brand:bf.sha, manual:mf.sha}; SAVED = {brand:JSON.stringify(BRAND), manual:JSON.stringify(MANUAL)};
-  setDirty(); SEL={t:"brand"}; renderTree(); renderForm(); loadPreview(b64dec(ix.content));
+  setDirty(); SEL={t:"brand"}; OPEN=new Set(); renderTree(); renderForm(); loadPreview(b64dec(ix.content));
  } catch(e){ $("#form").innerHTML = `<div class="msg err">Impossibile aprire il manuale: ${esc(e.message)}</div>`; }
 }
 $("#back").addEventListener("click", ()=>{ location.hash=""; });
@@ -317,11 +322,12 @@ let pvT; function changed(){ setDirty(); clearTimeout(pvT); pvT=setTimeout(sendP
 /* --- albero a sinistra --- */
 function renderTree(){
  const t = $("#tree");
+ if (SEL.t==="tv") OPEN.add(SEL.c);
  const it = (sel,attrs,code,label,drag) => `<div class="it${sel?" sel":""}" ${attrs} tabindex="0" ${drag?'draggable="true"':""}>${drag?'<span class="grip" aria-hidden="true">⋮⋮</span>':""}${code!=null?`<span class="code">${esc(code)}</span>`:""}<span>${esc(label)}</span></div>`;
  t.innerHTML = `<div class="ttl">Impostazioni</div>${it(SEL.t==="brand",'data-k="brand"',null,"Brand: nome, colori, logo")}
  <div class="ttl" style="margin-top:14px">Capitoli e tavole</div>` +
- MANUAL.map((c,ci)=>`<div class="ch">${it(SEL.t==="ch"&&SEL.c===ci,`data-k="ch" data-c="${ci}"`,c.letter,c.title||"Capitolo",true)}
-  <div class="tv">${c.tavole.map((tv,ti)=>it(SEL.t==="tv"&&SEL.c===ci&&SEL.i===ti,`data-k="tv" data-c="${ci}" data-i="${ti}"`,lab(codeOf(ci,ti)),tv.title||"Tavola",true)).join("")}
+ MANUAL.map((c,ci)=>`<div class="ch${OPEN.has(ci)?" open":""}">${it(SEL.t==="ch"&&SEL.c===ci,`data-k="ch" data-c="${ci}" aria-expanded="${OPEN.has(ci)}"`,c.letter,(c.title||"Capitolo"),true).replace("</div>",`<span class="chev" aria-hidden="true">›</span><span class="cnt">${c.tavole.length}</span></div>`)}
+  <div class="tv"${OPEN.has(ci)?"":" hidden"}>${c.tavole.map((tv,ti)=>it(SEL.t==="tv"&&SEL.c===ci&&SEL.i===ti,`data-k="tv" data-c="${ci}" data-i="${ti}"`,lab(codeOf(ci,ti)),tv.title||"Tavola",true)).join("")}
   <button class="add" data-add="${ci}">+ Aggiungi tavola</button></div></div>`).join("") +
  `<button class="add" style="margin-left:0;width:100%" id="addCh">+ Aggiungi capitolo</button>
  <div class="ttl" style="margin-top:22px">Elimina in blocco</div>
@@ -331,11 +337,12 @@ function renderTree(){
 $("#tree").addEventListener("click", e=>{
  const add = e.target.closest("[data-add]");
  if (add){ const ci=+add.dataset.add; MANUAL[ci].tavole.push(blankT()); SEL={t:"tv",c:ci,i:MANUAL[ci].tavole.length-1}; changed(); renderTree(); renderForm(); return; }
- if (e.target.closest("#addCh")){ const used=new Set(MANUAL.map(c=>c.letter)); const L=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(l=>!used.has(l))||"Z"; MANUAL.push({letter:L,title:"Nuovo capitolo",intro:"",tavole:[]}); SEL={t:"ch",c:MANUAL.length-1}; changed(); renderTree(); renderForm(); return; }
+ if (e.target.closest("#addCh")){ const used=new Set(MANUAL.map(c=>c.letter)); const L=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(l=>!used.has(l))||"Z"; MANUAL.push({letter:L,title:"Nuovo capitolo",intro:"",tavole:[]}); SEL={t:"ch",c:MANUAL.length-1}; OPEN.add(MANUAL.length-1); changed(); renderTree(); renderForm(); return; }
  if (e.target.closest("#delAllTv")){ const n=MANUAL.reduce((a,c)=>a+c.tavole.length,0); if(!n) return toast("Non ci sono tavole."); if(confirm(`Eliminare tutte le ${n} tavole? I capitoli restano. Non è definitivo finché non premi Pubblica.`)){ MANUAL.forEach(c=>c.tavole=[]); SEL={t:"brand"}; changed(); renderTree(); renderForm(); sendPreview(); toast("Tavole eliminate: premi Pubblica per confermare"); } return; }
  if (e.target.closest("#delAllCh")){ if(!MANUAL.length) return toast("Non ci sono capitoli."); if(confirm(`Eliminare tutti i ${MANUAL.length} capitoli con le loro tavole? Non è definitivo finché non premi Pubblica.`)){ MANUAL.length=0; SEL={t:"brand"}; changed(); renderTree(); renderForm(); sendPreview(); toast("Capitoli eliminati: premi Pubblica per confermare"); } return; }
  const it = e.target.closest(".it"); if (!it) return;
  SEL = it.dataset.k==="brand"?{t:"brand"}:it.dataset.k==="ch"?{t:"ch",c:+it.dataset.c}:{t:"tv",c:+it.dataset.c,i:+it.dataset.i};
+ if (it.dataset.k==="ch"){ const ci=+it.dataset.c; OPEN.has(ci)?OPEN.delete(ci):OPEN.add(ci); }
  renderTree(); renderForm(); sendPreview();
 });
 $("#tree").addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("it")){ e.preventDefault(); e.target.click(); } });
@@ -347,7 +354,7 @@ $("#tree").addEventListener("dragleave", e=>{ e.target.closest?.(".it")?.classLi
 $("#tree").addEventListener("drop", e=>{
  const it=e.target.closest(".it[draggable]"); if(!it||!DRAG) return; e.preventDefault();
  const to={k:it.dataset.k,c:+it.dataset.c,i:+it.dataset.i};
- if (DRAG.k==="ch"){ const [m]=MANUAL.splice(DRAG.c,1); MANUAL.splice(to.c,0,m); SEL={t:"ch",c:to.c}; }
+ if (DRAG.k==="ch"){ const [m]=MANUAL.splice(DRAG.c,1); MANUAL.splice(to.c,0,m); SEL={t:"ch",c:to.c}; OPEN=new Set([to.c]); }
  else { const [m]=MANUAL[DRAG.c].tavole.splice(DRAG.i,1); const ti = to.k==="ch"?0:to.i; MANUAL[to.c].tavole.splice(ti,0,m); SEL={t:"tv",c:to.c,i:ti}; }
  DRAG=null; changed(); renderTree(); renderForm();
 });
@@ -438,7 +445,7 @@ $("#form").addEventListener("click", e=>{
  if (a==="addCol"){ t.colors.push({name:"",hex:"#000000",values:""}); renderForm(); changed(); }
  if (a==="addTv"){ MANUAL[SEL.c].tavole.push(blankT()); SEL={t:"tv",c:SEL.c,i:MANUAL[SEL.c].tavole.length-1}; renderTree(); renderForm(); changed(); }
  if (a==="delTv" && confirm(`Eliminare la tavola "${t.title}"? Il file caricato resta nella cartella uploads.`)){ MANUAL[SEL.c].tavole.splice(SEL.i,1); SEL={t:"ch",c:SEL.c}; renderTree(); renderForm(); changed(); }
- if (a==="delCh" && confirm(`Eliminare il capitolo ${MANUAL[SEL.c].letter} con tutte le sue tavole?`)){ MANUAL.splice(SEL.c,1); SEL={t:"brand"}; renderTree(); renderForm(); changed(); }
+ if (a==="delCh" && confirm(`Eliminare il capitolo ${MANUAL[SEL.c].letter} con tutte le sue tavole?`)){ MANUAL.splice(SEL.c,1); SEL={t:"brand"}; OPEN=new Set(); renderTree(); renderForm(); changed(); }
 });
 /* caricamento file: va subito nel repository (cartella uploads) */
 $("#form").addEventListener("change", e=>{ const el=e.target; if(el.dataset.file && el.files[0]) upload(el.dataset.file, el.files[0]); });
