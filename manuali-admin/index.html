@@ -2,7 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
 <title>Pannello manuali di brand</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -209,7 +211,43 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:1100px){.cols{grid-template-columns:230px minmax(0,1fr)}.pv{display:none}}
-@media(max-width:700px){.cols{grid-template-columns:1fr}.tree{max-height:40vh;border-right:0;border-bottom:1px solid var(--line)}}
+.mtabs{display:none}
+/* ===== iPhone: una colonna alla volta, barra in basso ===== */
+@media(max-width:700px){
+ input[type=text],input[type=password],input[type=url],textarea,select{font-size:16px}
+ .ed{height:100dvh}
+ .ebar{gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+ .ebar h1{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ebar .sp,#eSite{display:none}
+ .ebar .st{font-size:0;gap:0}
+ .ebar .btn.sm{min-height:40px}
+ .cols{grid-template-columns:1fr}
+ .tree,.form,.pv{display:none!important;border:0}
+ [data-mv=tree] .tree,[data-mv=form] .form{display:block!important}
+ [data-mv=pv] .pv{display:grid!important}
+ .tree,.form{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .form{padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+ .tree .it{min-height:46px;font-size:14px}
+ .tree .add{min-height:44px;font-size:14px}
+ .btn.sm{min-height:40px;font-size:13px}
+ .btn.icon{width:40px;min-height:40px}
+ .row2{grid-template-columns:1fr!important}
+ .rows .r{grid-template-columns:1fr 1fr 40px}
+ .rows.cols3 .r{grid-template-columns:1fr 1fr 40px}.rows.cols3 .r>input[data-p=values]{grid-column:1/3}
+ .drop .th{width:56px;height:56px}
+ .pv .frame{margin:0 8px 8px}
+ .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .mtabs button{flex:1;border:0;background:none;min-height:48px;border-radius:12px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+ .mtabs button i{font-style:normal;font-size:18px;line-height:1}
+ .mtabs button.on{color:var(--ink);background:var(--soft)}
+ .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+ .top{padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+ .top .who span{display:none}
+ .wrap{padding:24px 16px 48px}
+ .head h1{font-size:26px}
+ .login .card{padding:26px 20px}
+ dialog{padding:22px}
+}
 </style>
 <section class="ed" id="vEdit" hidden>
  <header class="ebar">
@@ -225,6 +263,11 @@ dialog h2{font-size:20px;margin-bottom:14px}
   <div class="form" id="form"></div>
   <section class="pv"><div class="pvbar"><span>Anteprima dal vivo</span><span id="pvInfo"></span></div><div class="frame" id="pvFrame"><iframe id="pv" title="Anteprima del manuale"></iframe></div></section>
  </div>
+ <nav class="mtabs" id="mtabs" aria-label="Viste">
+  <button type="button" data-mv="tree"><i>☰</i>Struttura</button>
+  <button type="button" data-mv="form"><i>✎</i>Modifica</button>
+  <button type="button" data-mv="pv"><i>◐</i>Anteprima</button>
+ </nav>
 </section>
 <div class="toast" id="toast"></div>
 
@@ -325,7 +368,7 @@ const lab = c => c[0]+"."+c.slice(1);
 const blankT = () => ({title:"Nuova tavola",text:"",image:"",download:"",background:"bianco",specs:[],colors:[],font:""});
 
 async function openEditor(repo){
- show("vEdit"); REPO = repo; $("#eTitle").textContent = repo.split("/")[1]; $("#eSite").href = siteURL(repo);
+ show("vEdit"); setMV("tree"); REPO = repo; $("#eTitle").textContent = repo.split("/")[1]; $("#eSite").href = siteURL(repo);
  $("#form").innerHTML = `<p class="hint">Caricamento…</p>`; $("#tree").innerHTML=""; MEDIA={}; pvReady=false;
  try {
   const [bf,mf,ix] = await Promise.all(["content/brand.json","content/manual.json","index.html"].map(p=>getFile(repo,p)));
@@ -359,6 +402,11 @@ function renderTree(){
  <button class="add danger" style="margin-left:0;width:100%" id="delAllTv">Elimina tutte le tavole</button>
  <button class="add danger" style="margin-left:0;width:100%" id="delAllCh">Elimina tutti i capitoli</button>`;
 }
+/* iPhone: una vista alla volta */
+const mobile = matchMedia("(max-width:700px)");
+function setMV(v){ $("#vEdit").dataset.mv=v; document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",b.dataset.mv===v)); if(v==="pv"){ fitPreview(); sendPreview(); } window.scrollTo(0,0); }
+$("#mtabs").addEventListener("click", e=>{ const b=e.target.closest("button[data-mv]"); if(b) setMV(b.dataset.mv); });
+$("#tree").addEventListener("click", e=>{ if(mobile.matches && e.target.closest('.it:not([data-k="ch"]),[data-add],#addCh')) setTimeout(()=>{ if(!e.target.closest("#tglAll")) setMV("form"); },0); });
 $("#tree").addEventListener("click", e=>{
  const add = e.target.closest("[data-add]");
  if (add){ const ci=+add.dataset.add; MANUAL[ci].tavole.push(blankT()); SEL={t:"tv",c:ci,i:MANUAL[ci].tavole.length-1}; changed(); renderTree(); renderForm(); return; }
@@ -444,7 +492,7 @@ function renderForm(){
   <div class="rows cols3" id="cols">${t.colors.map((s,k)=>`<div class="r"><input type="text" data-col="${k}" data-p="name" value="${esc(s.name)}" placeholder="Nome" aria-label="Nome colore"><div class="color"><input type="color" data-col="${k}" data-p="hex" value="${esc(/^#[0-9a-f]{6}$/i.test(s.hex)?s.hex:"#000000")}" aria-label="Colore"><input type="text" data-col="${k}" data-p="hex" value="${esc(s.hex)}" aria-label="HEX"></div><input type="text" data-col="${k}" data-p="values" value="${esc(s.values)}" placeholder="PMS · CMYK · RGB" aria-label="Valori"><button type="button" class="btn icon sm" data-rmcol="${k}" aria-label="Elimina colore">✕</button></div>`).join("")||`<p class="hint">Nessun colore.</p>`}</div>
   <div class="sec-h"><span class="lab">Campione font (facoltativo)</span></div>
   ${fText("t.font","Google Font da mostrare",t.font||"","Se compilato, al posto dell'immagine appare un campione del carattere.")}
-  <div style="margin-top:24px"><button class="btn sm danger" data-act="delTv">Elimina tavola</button></div>`;
+  <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="upTv" ${SEL.i===0?"disabled":""}>↑ Sposta su</button><button class="btn sm" data-act="dnTv" ${SEL.i===MANUAL[SEL.c].tavole.length-1?"disabled":""}>↓ Sposta giù</button><button class="btn sm danger" data-act="delTv">Elimina tavola</button></div>`;
  }
 }
 const target = k => k.startsWith("b.")?BRAND:k.startsWith("c.")?MANUAL[SEL.c]:MANUAL[SEL.c].tavole[SEL.i];
@@ -481,6 +529,7 @@ $("#form").addEventListener("click", e=>{
  if (a==="addSpec"){ t.specs.push({label:"",value:""}); renderForm(); $("#specs .r:last-child input")?.focus(); changed(); }
  if (a==="addCol"){ t.colors.push({name:"",hex:"#000000",values:""}); renderForm(); changed(); }
  if (a==="addTv"){ MANUAL[SEL.c].tavole.push(blankT()); SEL={t:"tv",c:SEL.c,i:MANUAL[SEL.c].tavole.length-1}; renderTree(); renderForm(); changed(); }
+ if (a==="upTv"||a==="dnTv"){ const d=a==="upTv"?-1:1, L=MANUAL[SEL.c].tavole, j=SEL.i+d; if(j<0||j>=L.length) return; [L[SEL.i],L[j]]=[L[j],L[SEL.i]]; SEL.i=j; renderTree(); renderForm(); changed(); return; }
  if (a==="delTv" && confirm(`Eliminare la tavola "${t.title}"? Il file caricato resta nella cartella uploads.`)){ MANUAL[SEL.c].tavole.splice(SEL.i,1); SEL={t:"ch",c:SEL.c}; renderTree(); renderForm(); changed(); }
  if (a==="delCh" && confirm(`Eliminare il capitolo ${MANUAL[SEL.c].letter} con tutte le sue tavole?`)){ MANUAL.splice(SEL.c,1); SEL={t:"brand"}; OPEN=new Set(); renderTree(); renderForm(); changed(); }
 });
@@ -524,7 +573,9 @@ $("#ePub").addEventListener("click", async ()=>{
 
 /* --- anteprima dal vivo --- */
 const SITE_W = 1440, SITE_H = 900;
-function fitPreview(){ const fr=$("#pvFrame"), f=$("#pv"); if(!fr.clientWidth) return; const s=Math.min(fr.clientWidth/SITE_W, fr.clientHeight/SITE_H); f.style.width=SITE_W+"px"; f.style.height=SITE_H+"px"; f.style.transform=`scale(${s})`; f.style.left=((fr.clientWidth-SITE_W*s)/2)+"px"; f.style.top=((fr.clientHeight-SITE_H*s)/2)+"px"; $("#pvInfo").textContent = `${Math.round(s*100)}% · schermo ${SITE_W}×${SITE_H}`; }
+function fitPreview(){ const fr=$("#pvFrame"), f=$("#pv"); if(!fr.clientWidth) return;
+ if (matchMedia("(max-width:700px)").matches){ Object.assign(f.style,{width:fr.clientWidth+"px",height:fr.clientHeight+"px",transform:"none",left:"0",top:"0"}); $("#pvInfo").textContent="Vista telefono"; return; }
+ const s=Math.min(fr.clientWidth/SITE_W, fr.clientHeight/SITE_H); f.style.width=SITE_W+"px"; f.style.height=SITE_H+"px"; f.style.transform=`scale(${s})`; f.style.left=((fr.clientWidth-SITE_W*s)/2)+"px"; f.style.top=((fr.clientHeight-SITE_H*s)/2)+"px"; $("#pvInfo").textContent = `${Math.round(s*100)}% · schermo ${SITE_W}×${SITE_H}`; }
 new ResizeObserver(fitPreview).observe($("#pvFrame"));
 function loadPreview(html){
  // il sito viene caricato dal repository e riceve i contenuti dal pannello, anche quelli non ancora pubblicati
