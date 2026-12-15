@@ -143,6 +143,9 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .tree .it.sel .grip{color:#ffffff88}
 .tree .ch{margin-top:8px}
 .tree .ch>.it{font-weight:600}
+.tree .ttl2{display:flex;justify-content:space-between;align-items:center}
+.tree .tgl{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0;cursor:pointer;padding:4px 8px;border-radius:8px}
+.tree .tgl:hover{background:var(--soft);color:var(--ink)}
 .tree .chev{margin-left:auto;transition:transform .2s;font-size:16px;line-height:1;color:var(--mute)}
 .tree .ch.open .chev{transform:rotate(90deg)}
 .tree .it.sel .chev{color:#fff}
@@ -325,7 +328,7 @@ function renderTree(){
  if (SEL.t==="tv") OPEN.add(SEL.c);
  const it = (sel,attrs,code,label,drag) => `<div class="it${sel?" sel":""}" ${attrs} tabindex="0" ${drag?'draggable="true"':""}>${drag?'<span class="grip" aria-hidden="true">⋮⋮</span>':""}${code!=null?`<span class="code">${esc(code)}</span>`:""}<span>${esc(label)}</span></div>`;
  t.innerHTML = `<div class="ttl">Impostazioni</div>${it(SEL.t==="brand",'data-k="brand"',null,"Brand: nome, colori, logo")}
- <div class="ttl" style="margin-top:14px">Capitoli e tavole</div>` +
+ <div class="ttl ttl2" style="margin-top:14px"><span>Capitoli e tavole</span>${MANUAL.length?`<button class="tgl" id="tglAll">${OPEN.size===MANUAL.length?"Chiudi tutti":"Apri tutti"}</button>`:""}</div>` +
  MANUAL.map((c,ci)=>`<div class="ch${OPEN.has(ci)?" open":""}">${it(SEL.t==="ch"&&SEL.c===ci,`data-k="ch" data-c="${ci}" aria-expanded="${OPEN.has(ci)}"`,c.letter,(c.title||"Capitolo"),true).replace("</div>",`<span class="chev" aria-hidden="true">›</span><span class="cnt">${c.tavole.length}</span></div>`)}
   <div class="tv"${OPEN.has(ci)?"":" hidden"}>${c.tavole.map((tv,ti)=>it(SEL.t==="tv"&&SEL.c===ci&&SEL.i===ti,`data-k="tv" data-c="${ci}" data-i="${ti}"`,lab(codeOf(ci,ti)),tv.title||"Tavola",true)).join("")}
   <button class="add" data-add="${ci}">+ Aggiungi tavola</button></div></div>`).join("") +
@@ -337,6 +340,7 @@ function renderTree(){
 $("#tree").addEventListener("click", e=>{
  const add = e.target.closest("[data-add]");
  if (add){ const ci=+add.dataset.add; MANUAL[ci].tavole.push(blankT()); SEL={t:"tv",c:ci,i:MANUAL[ci].tavole.length-1}; changed(); renderTree(); renderForm(); return; }
+ if (e.target.closest("#tglAll")){ OPEN = OPEN.size===MANUAL.length ? new Set() : new Set(MANUAL.map((_,i)=>i)); if(OPEN.size===0 && SEL.t==="tv") SEL={t:"ch",c:SEL.c}; renderTree(); renderForm(); return; }
  if (e.target.closest("#addCh")){ const used=new Set(MANUAL.map(c=>c.letter)); const L=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(l=>!used.has(l))||"Z"; MANUAL.push({letter:L,title:"Nuovo capitolo",intro:"",tavole:[]}); SEL={t:"ch",c:MANUAL.length-1}; OPEN.add(MANUAL.length-1); changed(); renderTree(); renderForm(); return; }
  if (e.target.closest("#delAllTv")){ const n=MANUAL.reduce((a,c)=>a+c.tavole.length,0); if(!n) return toast("Non ci sono tavole."); if(confirm(`Eliminare tutte le ${n} tavole? I capitoli restano. Non è definitivo finché non premi Pubblica.`)){ MANUAL.forEach(c=>c.tavole=[]); SEL={t:"brand"}; changed(); renderTree(); renderForm(); sendPreview(); toast("Tavole eliminate: premi Pubblica per confermare"); } return; }
  if (e.target.closest("#delAllCh")){ if(!MANUAL.length) return toast("Non ci sono capitoli."); if(confirm(`Eliminare tutti i ${MANUAL.length} capitoli con le loro tavole? Non è definitivo finché non premi Pubblica.`)){ MANUAL.length=0; SEL={t:"brand"}; changed(); renderTree(); renderForm(); sendPreview(); toast("Capitoli eliminati: premi Pubblica per confermare"); } return; }
