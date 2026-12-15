@@ -169,6 +169,7 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .seg button.on{background:var(--ink);color:#fff}
 .rows .r{display:grid;grid-template-columns:1fr 1.4fr 32px;gap:8px;margin-bottom:8px;align-items:center}
 .rows.cols3 .r{grid-template-columns:1fr 150px 1fr 32px}
+.tbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.tbar .lab{margin:0}.tb{display:flex;gap:6px}
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
 .sec-h .lab{margin:0}
 .pv{background:var(--soft);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
@@ -354,7 +355,7 @@ $("#tree").addEventListener("dragend", ()=>{ DRAG=null; document.querySelectorAl
 
 /* --- campi --- */
 const fText = (k,label,val,hint="",ph="") => `<label class="f"><span>${label}</span><input type="text" data-f="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${hint?`<small>${hint}</small>`:""}</label>`;
-const fArea = (k,label,val,hint="") => `<label class="f"><span>${label}</span><textarea data-f="${k}">${esc(val)}</textarea>${hint?`<small>${hint}</small>`:""}</label>`;
+const fArea = (k,label,val,hint="") => `<div class="f" style="margin-bottom:16px"><div class="tbar"><span class="lab">${label}</span><span class="tb"><button type="button" class="btn icon sm" data-wrap="**" data-for="${k}" title="Grassetto (Cmd+B)" aria-label="Grassetto"><b>B</b></button><button type="button" class="btn icon sm" data-wrap="*" data-for="${k}" title="Corsivo (Cmd+I)" aria-label="Corsivo"><i style="font-family:Georgia,serif">I</i></button></span></div><textarea data-f="${k}" aria-label="${label}">${esc(val)}</textarea><small class="hint">Seleziona le parole e premi B o I. Sul sito: **parola** diventa <b>grassetto</b>, *parola* diventa <i>corsivo</i>.${hint?" "+hint:""}</small></div>`;
 const fColor = (k,label,val) => `<div class="f" style="margin-bottom:16px"><span class="lab">${label}</span><div class="color"><input type="color" data-f="${k}" data-pair="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(val)?val:"#000000")}" aria-label="${label}"><input type="text" data-f="${k}" data-pair="${k}" value="${esc(val)}" placeholder="#000000"></div></div>`;
 const fDrop = (k,label,val,kind) => { const isImg=/\.(png|jpe?g|gif|webp|svg)$/i.test(val||""); const src=val?(MEDIA[val]||siteURL(REPO)+val):"";
  return `<div class="f" style="margin-bottom:16px"><span class="lab">${label}</span><div class="drop" data-drop="${k}" data-kind="${kind}">
@@ -409,8 +410,18 @@ $("#form").addEventListener("input", e=>{
  if (el.dataset.spec!=null){ t.specs[+el.dataset.spec][el.dataset.p]=el.value; changed(); return; }
  if (el.dataset.col!=null){ t.colors[+el.dataset.col][el.dataset.p]=el.value; el.closest(".r").querySelectorAll(`[data-p="${el.dataset.p}"]`).forEach(x=>{ if(x!==el&&(x.type!=="color"||/^#[0-9a-f]{6}$/i.test(el.value))) x.value=el.value; }); changed(); }
 });
+const wrapSel = (ta, mark) => {
+ const a=ta.selectionStart, z=ta.selectionEnd, v=ta.value, sel=v.slice(a,z);
+ let nv, na, nz;
+ if (sel.startsWith(mark)&&sel.endsWith(mark)&&sel.length>=mark.length*2){ const inner=sel.slice(mark.length,-mark.length); nv=v.slice(0,a)+inner+v.slice(z); na=a; nz=a+inner.length; }
+ else if (v.slice(a-mark.length,a)===mark && v.slice(z,z+mark.length)===mark){ nv=v.slice(0,a-mark.length)+sel+v.slice(z+mark.length); na=a-mark.length; nz=z-mark.length; }
+ else { const t=sel||"testo"; nv=v.slice(0,a)+mark+t+mark+v.slice(z); na=a+mark.length; nz=na+t.length; }
+ ta.value=nv; ta.focus(); ta.setSelectionRange(na,nz); ta.dispatchEvent(new Event("input",{bubbles:true}));
+};
+$("#form").addEventListener("keydown", e=>{ if(e.target.tagName==="TEXTAREA"&&(e.metaKey||e.ctrlKey)&&/^[bi]$/i.test(e.key)){ e.preventDefault(); wrapSel(e.target, e.key.toLowerCase()==="b"?"**":"*"); } });
 $("#form").addEventListener("click", e=>{
  const b=e.target.closest("button"); if(!b) return;
+ if (b.dataset.wrap){ wrapSel(document.querySelector(`textarea[data-f="${b.dataset.for}"]`), b.dataset.wrap); return; }
  const t = SEL.t==="tv" && MANUAL[SEL.c].tavole[SEL.i];
  if (b.dataset.bg){ t.background=b.dataset.bg; renderForm(); changed(); return; }
  if (b.dataset.rmspec!=null){ t.specs.splice(+b.dataset.rmspec,1); renderForm(); changed(); return; }
