@@ -414,8 +414,9 @@ function renderForm(){
   ${fText("b.homeSubtitle","Sottotitolo",b.homeSubtitle||"","Es. Edizione 2027 · versione 1.0")}
   ${fArea("b.homeIntro","Introduzione (facoltativa)",b.homeIntro||"","Appare sotto il logo.")}
   <div class="f"><span class="lab">Fondo</span>${segs("b.homeBg",[["bianco","Bianco"],["colore","Colore"],["nero","Nero"],["immagine","Immagine"]],b.homeBg||"bianco")}</div>
+  ${(b.logo||b.homeLogo==="nessuno")?"":`<div class="msg warn">Nessun logo caricato: il sito mostra un logo provvisorio con il nome. Carica il logo qui sopra oppure scegli Logo: Nessuno.</div>`}
   ${b.homeBg==="immagine"?`${fDrop("b.homeImage","Immagine di fondo della home",b.homeImage,"image")}<div class="f"><span class="lab">Colore dei testi</span>${segs("b.homeText",[["nero","Nero"],["bianco","Bianco"]],b.homeText||"nero")}</div>`:""}
-  <div class="row2"><div class="f"><span class="lab">Logo</span>${segs("b.homeLogo",[["positivo","Positivo"],["negativo","Negativo"]],b.homeLogo||"positivo")}</div>
+  <div class="row2"><div class="f"><span class="lab">Logo</span>${segs("b.homeLogo",[["positivo","Positivo"],["negativo","Negativo"],["nessuno","Nessuno"]],b.homeLogo||"positivo")}<small class="hint">"Nessuno" se il logo è già nell'immagine di fondo.</small></div>
   <div class="f"><span class="lab">Dimensione logo</span>${segs("b.homeLogoSize",[["piccolo","S"],["medio","M"],["grande","L"]],b.homeLogoSize||"medio")}</div></div>
   <div class="sec-h"><span class="lab">Copertine dei capitoli</span></div>
   <div class="f"><div class="seg" role="group" aria-label="Stile copertine">${[["pieno","Colore pieno"],["disco","Disco"],["immagine","Immagine"]].map(([v,l])=>`<button type="button" data-set="b.coverStyle" data-val="${v}" class="${(b.coverStyle||"")===v?"on":""}">${l}</button>`).join("")}</div>
