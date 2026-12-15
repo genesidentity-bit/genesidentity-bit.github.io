@@ -199,6 +199,7 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .rows .r{display:grid;grid-template-columns:1fr 1.4fr 32px;gap:8px;margin-bottom:8px;align-items:center}
 .rows.cols3 .r{grid-template-columns:1fr 150px 1fr 32px}
 .tbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.tbar .lab{margin:0}.tb{display:flex;gap:6px}
+.chk{display:flex;align-items:center;gap:8px;margin:-6px 0 16px;font-size:13px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--act)}
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
 .sec-h .lab{margin:0}
 .pv{background:var(--soft);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
@@ -425,6 +426,7 @@ function renderForm(){
   ${fText("t.title","Titolo",t.title)}
   ${fArea("t.text","Testo",t.text||"")}
   ${fDrop("t.image","Immagine della tavola",t.image,"image")}
+  <label class="chk"><input type="checkbox" data-chk="t.shadow" ${t.shadow?"checked":""}> Ombra leggera sotto l'immagine <small class="hint" style="display:inline;margin:0">· utile per fogli e stampati su fondo bianco</small></label>
   ${fDrop("t.download","File da scaricare (zip, pdf…)",t.download,"file")}
   <div class="f"><span class="lab">Sfondo</span><div class="seg" role="group" aria-label="Sfondo">${[["bianco","#fff"],["nero","#000"],["colore","var(--pc)"]].map(([v,c])=>`<button type="button" data-bg="${v}" class="${(t.background||"bianco")===v?"on":""}" style="--pc:${esc(BRAND.primary||"#c00")}"><i style="background:${c}"></i>${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</div></div>
   <div class="sec-h"><span class="lab">Specifiche</span><button class="btn sm" data-act="addSpec">+ Riga</button></div>
@@ -439,6 +441,7 @@ function renderForm(){
 const target = k => k.startsWith("b.")?BRAND:k.startsWith("c.")?MANUAL[SEL.c]:MANUAL[SEL.c].tavole[SEL.i];
 $("#form").addEventListener("input", e=>{
  const el=e.target;
+ if (el.dataset.chk){ const k=el.dataset.chk; target(k)[k.slice(2)]=el.checked||undefined; if(!el.checked) delete target(k)[k.slice(2)]; changed(); return; }
  if (el.dataset.f){ const k=el.dataset.f; target(k)[k.slice(2)] = el.value;
   if (el.dataset.pair) document.querySelectorAll(`[data-pair="${k}"]`).forEach(x=>{ if(x!==el && (x.type!=="color"||/^#[0-9a-f]{6}$/i.test(el.value))) x.value=el.value; });
   if (k==="t.title"||k==="c.title"||k==="c.letter"){ renderTree(); const h=$("#form h2"); if(h) h.textContent = k.startsWith("c.")?"Capitolo "+MANUAL[SEL.c].letter:lab(codeOf(SEL.c,SEL.i))+" "+MANUAL[SEL.c].tavole[SEL.i].title; }
