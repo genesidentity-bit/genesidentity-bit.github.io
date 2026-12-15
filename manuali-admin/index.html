@@ -390,6 +390,7 @@ $("#tree").addEventListener("dragend", ()=>{ DRAG=null; document.querySelectorAl
 const fText = (k,label,val,hint="",ph="") => `<label class="f"><span>${label}</span><input type="text" data-f="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${hint?`<small>${hint}</small>`:""}</label>`;
 const fArea = (k,label,val,hint="") => `<div class="f" style="margin-bottom:16px"><div class="tbar"><span class="lab">${label}</span><span class="tb"><button type="button" class="btn icon sm" data-wrap="**" data-for="${k}" title="Grassetto (Cmd+B)" aria-label="Grassetto"><b>B</b></button><button type="button" class="btn icon sm" data-wrap="*" data-for="${k}" title="Corsivo (Cmd+I)" aria-label="Corsivo"><i style="font-family:Georgia,serif">I</i></button></span></div><textarea data-f="${k}" aria-label="${label}">${esc(val)}</textarea><small class="hint">Seleziona le parole e premi B o I. Sul sito: **parola** diventa <b>grassetto</b>, *parola* diventa <i>corsivo</i>.${hint?" "+hint:""}</small></div>`;
 const fColor = (k,label,val) => `<div class="f" style="margin-bottom:16px"><span class="lab">${label}</span><div class="color"><input type="color" data-f="${k}" data-pair="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(val)?val:"#000000")}" aria-label="${label}"><input type="text" data-f="${k}" data-pair="${k}" value="${esc(val)}" placeholder="#000000"></div></div>`;
+const segs = (k,opts,cur) => `<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-set="${k}" data-val="${v}" class="${cur===v?"on":""}">${l}</button>`).join("")}</div>`;
 const fDrop = (k,label,val,kind) => { const isImg=/\.(png|jpe?g|gif|webp|svg)$/i.test(val||""); const src=val?(MEDIA[val]||siteURL(REPO)+val):"";
  return `<div class="f" style="margin-bottom:16px"><span class="lab">${label}</span><div class="drop" data-drop="${k}" data-kind="${kind}">
  <div class="th" style="${isImg?`background-image:url('${esc(src)}')`:""}">${isImg?"":(val?"📄":"+")}</div>
@@ -403,12 +404,19 @@ function renderForm(){
   const b=BRAND;
   F.innerHTML = `<h2>Brand</h2><p class="sub">Valgono per tutto il manuale.</p>
   ${fText("b.name","Nome del brand",b.name)}
-  ${fText("b.title","Testo della home",b.title,"Appare in alto a destra nella prima schermata.")}
   <div class="row2">${fColor("b.primary","Colore principale",b.primary||"")}${fColor("b.sidebar","Barra laterale",b.sidebar||"")}</div>
   ${fColor("b.sidebarText","Testo barra laterale",b.sidebarText||"")}
   ${fText("b.font","Google Font",b.font,'Nome esatto da <a href="https://fonts.google.com" target="_blank" rel="noopener">fonts.google.com</a>, es. Montserrat.',"Montserrat")}
   ${fDrop("b.logo","Logo (positivo)",b.logo,"image")}
   ${fDrop("b.logoNegative","Logo per barra scura (facoltativo)",b.logoNegative,"image")}
+  <div class="sec-h"><span class="lab">Home page</span></div>
+  ${fText("b.title","Titolo",b.title,"In alto a destra.")}
+  ${fText("b.homeSubtitle","Sottotitolo",b.homeSubtitle||"","Es. Edizione 2027 · versione 1.0")}
+  ${fArea("b.homeIntro","Introduzione (facoltativa)",b.homeIntro||"","Appare sotto il logo.")}
+  <div class="f"><span class="lab">Fondo</span>${segs("b.homeBg",[["bianco","Bianco"],["colore","Colore"],["nero","Nero"],["immagine","Immagine"]],b.homeBg||"bianco")}</div>
+  ${b.homeBg==="immagine"?`${fDrop("b.homeImage","Immagine di fondo della home",b.homeImage,"image")}<div class="f"><span class="lab">Colore dei testi</span>${segs("b.homeText",[["nero","Nero"],["bianco","Bianco"]],b.homeText||"nero")}</div>`:""}
+  <div class="row2"><div class="f"><span class="lab">Logo</span>${segs("b.homeLogo",[["positivo","Positivo"],["negativo","Negativo"]],b.homeLogo||"positivo")}</div>
+  <div class="f"><span class="lab">Dimensione logo</span>${segs("b.homeLogoSize",[["piccolo","S"],["medio","M"],["grande","L"]],b.homeLogoSize||"medio")}</div></div>
   <div class="sec-h"><span class="lab">Copertine dei capitoli</span></div>
   <div class="f"><div class="seg" role="group" aria-label="Stile copertine">${[["pieno","Colore pieno"],["disco","Disco"],["immagine","Immagine"]].map(([v,l])=>`<button type="button" data-set="b.coverStyle" data-val="${v}" class="${(b.coverStyle||"")===v?"on":""}">${l}</button>`).join("")}</div>
   <small class="hint">Vale per tutte le copertine di questo manuale. Se non scegli, resta lo stile del modello.</small></div>
