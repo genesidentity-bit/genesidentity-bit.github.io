@@ -209,6 +209,11 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .pv .pvbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:12px;color:var(--mute)}
 .pv .frame{position:relative;overflow:hidden;margin:0 14px 14px;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .pv iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+#pvInner{position:relative}
+.pv .frame.scroll{overflow:auto}
+.pvctl{display:flex;gap:12px;align-items:center}
+.pvctl label{display:flex;gap:6px;align-items:center}
+.pvctl select{min-height:30px;padding:2px 8px;font-size:12px;border-radius:8px;width:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:1100px){.cols{grid-template-columns:230px minmax(0,1fr)}.pv{display:none}}
@@ -262,7 +267,7 @@ dialog h2{font-size:20px;margin-bottom:14px}
  <div class="cols">
   <nav class="tree" id="tree" aria-label="Struttura del manuale"></nav>
   <div class="form" id="form"></div>
-  <section class="pv"><div class="pvbar"><span>Anteprima dal vivo</span><span id="pvInfo"></span></div><div class="frame" id="pvFrame"><iframe id="pv" title="Anteprima del manuale"></iframe></div></section>
+  <section class="pv"><div class="pvbar"><span>Anteprima dal vivo</span><span class="pvctl"><label>Schermo <select id="pvScreen" aria-label="Larghezza schermo"><option value="1280x800">1280</option><option value="1440x900" selected>1440</option><option value="1920x1080">1920</option><option value="2560x1440">2560</option></select></label><label>Zoom <select id="pvZoom" aria-label="Zoom anteprima"><option value="fit" selected>Adatta</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option></select></label><span id="pvInfo"></span></span></div><div class="frame" id="pvFrame"><div id="pvInner"><iframe id="pv" title="Anteprima del manuale"></iframe></div></div></section>
  </div>
  <nav class="mtabs" id="mtabs" aria-label="Viste">
   <button type="button" data-mv="tree"><i>☰</i>Struttura</button>
@@ -574,10 +579,20 @@ $("#ePub").addEventListener("click", async ()=>{
 });
 
 /* --- anteprima dal vivo --- */
-const SITE_W = 1440, SITE_H = 900;
-function fitPreview(){ const fr=$("#pvFrame"), f=$("#pv"); if(!fr.clientWidth) return;
- if (matchMedia("(max-width:700px)").matches){ Object.assign(f.style,{width:fr.clientWidth+"px",height:fr.clientHeight+"px",transform:"none",left:"0",top:"0"}); $("#pvInfo").textContent="Vista telefono"; return; }
- const s=Math.min(fr.clientWidth/SITE_W, fr.clientHeight/SITE_H); f.style.width=SITE_W+"px"; f.style.height=SITE_H+"px"; f.style.transform=`scale(${s})`; f.style.left=((fr.clientWidth-SITE_W*s)/2)+"px"; f.style.top=((fr.clientHeight-SITE_H*s)/2)+"px"; $("#pvInfo").textContent = `${Math.round(s*100)}% · schermo ${SITE_W}×${SITE_H}`; }
+let SITE_W = 1440, SITE_H = 900, PV_ZOOM = "fit";
+try { const v=JSON.parse(localStorage.getItem("mi_pv")||"{}"); if(v.screen){ [SITE_W,SITE_H]=v.screen.split("x").map(Number); $("#pvScreen").value=v.screen; } if(v.zoom){ PV_ZOOM=v.zoom; $("#pvZoom").value=v.zoom; } } catch(e){}
+const savePv = () => { try{ localStorage.setItem("mi_pv", JSON.stringify({screen:SITE_W+"x"+SITE_H, zoom:PV_ZOOM})); }catch(e){} };
+$("#pvScreen").addEventListener("change", e=>{ [SITE_W,SITE_H]=e.target.value.split("x").map(Number); savePv(); fitPreview(); });
+$("#pvZoom").addEventListener("change", e=>{ PV_ZOOM=e.target.value; savePv(); fitPreview(); });
+function fitPreview(){ const fr=$("#pvFrame"), f=$("#pv"), inn=$("#pvInner"); if(!fr.clientWidth) return;
+ if (matchMedia("(max-width:700px)").matches){ fr.classList.remove("scroll"); Object.assign(inn.style,{width:"100%",height:"100%"}); Object.assign(f.style,{width:fr.clientWidth+"px",height:fr.clientHeight+"px",transform:"none",left:"0",top:"0"}); $("#pvInfo").textContent="Vista telefono"; return; }
+ const fit = Math.min(fr.clientWidth/SITE_W, fr.clientHeight/SITE_H), s = PV_ZOOM==="fit" ? fit : Number(PV_ZOOM);
+ const W=SITE_W*s, H=SITE_H*s, scroll = W>fr.clientWidth+1 || H>fr.clientHeight+1;
+ fr.classList.toggle("scroll", scroll);
+ Object.assign(inn.style,{width:Math.max(W,fr.clientWidth)+"px", height:Math.max(H,fr.clientHeight)+"px"});
+ Object.assign(f.style,{width:SITE_W+"px", height:SITE_H+"px", transform:`scale(${s})`, left:(scroll?0:(fr.clientWidth-W)/2)+"px", top:(scroll?0:(fr.clientHeight-H)/2)+"px"});
+ $("#pvInfo").textContent = `${Math.round(s*100)}%`;
+}
 new ResizeObserver(fitPreview).observe($("#pvFrame"));
 function loadPreview(html){
  // il sito viene caricato dal repository e riceve i contenuti dal pannello, anche quelli non ancora pubblicati
