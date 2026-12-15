@@ -82,7 +82,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
   <h1>Pannello manuali</h1>
   <p>Accedi con il tuo codice personale GitHub. Lo inserisci una volta sola su questo computer.</p>
   <ol>
-   <li>Apri <a href="https://github.com/settings/tokens/new?scopes=repo&description=Pannello%20manuali" target="_blank" rel="noopener">github.com → nuovo codice</a> (il permesso "repo" è già selezionato).</li>
+   <li>Apri <a href="https://github.com/settings/tokens/new?scopes=repo,delete_repo&description=Pannello%20manuali" target="_blank" rel="noopener">github.com → nuovo codice</a> (i permessi "repo" e "delete_repo" sono già selezionati).</li>
    <li>In "Expiration" scegli la durata, poi premi "Generate token".</li>
    <li>Copia il codice (inizia con <code>ghp_</code>) e incollalo qui.</li>
   </ol>
@@ -141,6 +141,19 @@ dialog h2{font-size:20px;margin-bottom:14px}
    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
     <button type="button" class="btn" id="nCancel">Annulla</button>
     <button class="btn pri" id="nGo">Crea</button>
+   </div>
+  </form>
+ </dialog>
+ <dialog id="dDel">
+  <form id="fDel" method="dialog">
+   <h2>Elimina manuale</h2>
+   <p id="delTxt" style="margin:0 0 14px;color:var(--mute)"></p>
+   <div class="msg warn"><span>L'eliminazione è definitiva: cancella il repository con tutti i file caricati e spegne il sito.</span></div>
+   <label class="f"><span>Per confermare scrivi il nome del repository</span><input type="text" id="delConfirm" autocomplete="off"></label>
+   <div id="delMsg"></div>
+   <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+    <button type="button" class="btn" id="delCancel">Annulla</button>
+    <button class="btn pri" id="delGo" disabled style="background:var(--err);border-color:var(--err)">Elimina definitivamente</button>
    </div>
   </form>
  </dialog>
@@ -340,10 +353,26 @@ async function loadList(){
   grid.innerHTML = found.map(f=>`<article class="bc${f.tpl?" tpl":""}">
    <div class="sw"><i style="background:${esc(f.brand.primary||"#ddd")}"></i><i style="background:${esc(f.brand.sidebar||"#000")}"></i></div>
    <div><h2>${f.tpl?"Modello · ":""}${esc(f.brand.name||f.repo)}</h2>${f.tpl?`<div class="hint" style="margin:2px 0 4px">Le modifiche valgono per i nuovi brand creati da qui, non per quelli esistenti.</div>`:""}<div class="repo">${esc(f.repo.split("/")[1])} · aggiornato il ${new Date(f.updated).toLocaleDateString("it-IT")}</div></div>
-   <div class="acts"><a class="btn pri sm" href="#edit-${esc(f.repo.replace("/","--"))}">Modifica</a><a class="btn sm" href="${esc(siteURL(f.repo))}" target="_blank" rel="noopener">Apri sito</a></div>
+   <div class="acts"><a class="btn pri sm" href="#edit-${esc(f.repo.replace("/","--"))}">Modifica</a><a class="btn sm" href="${esc(siteURL(f.repo))}" target="_blank" rel="noopener">Apri sito</a>${f.tpl?"":`<button type="button" class="btn sm danger" data-del="${esc(f.repo)}" data-name="${esc(f.brand.name||f.repo)}" style="margin-left:auto" aria-label="Elimina manuale">Elimina</button>`}</div>
   </article>`).join("");
  } catch(e){ grid.innerHTML=""; msg($("#listMsg"),"err","Impossibile leggere i repository: "+e.message); }
 }
+
+/* ---------- elimina manuale ---------- */
+let DEL="";
+$("#grid").addEventListener("click", e=>{ const b=e.target.closest("[data-del]"); if(!b) return; DEL=b.dataset.del; const rn=DEL.split("/")[1];
+ $("#delTxt").innerHTML = `Stai per eliminare <b>${esc(b.dataset.name)}</b> (repository <code>${esc(rn)}</code>).`; $("#delConfirm").value=""; $("#delConfirm").placeholder=rn; $("#delGo").disabled=true; msg($("#delMsg")); $("#dDel").showModal(); $("#delConfirm").focus(); });
+$("#delConfirm").addEventListener("input", e=>{ $("#delGo").disabled = e.target.value.trim()!==DEL.split("/")[1]; });
+$("#delCancel").addEventListener("click", ()=>$("#dDel").close());
+$("#fDel").addEventListener("submit", async e=>{
+ e.preventDefault(); $("#delGo").disabled=true; msg($("#delMsg"),"info","Eliminazione in corso…");
+ try { await gh(`/repos/${DEL}`,{method:"DELETE"}); $("#dDel").close(); toast("Manuale eliminato"); loadList(); }
+ catch(err){
+  if (err.status===403||err.status===404) $("#delMsg").innerHTML = `<div class="msg err"><span>Il codice personale non ha il permesso di eliminare repository. Crea un nuovo codice con anche <b>delete_repo</b> (<a href="https://github.com/settings/tokens/new?scopes=repo,delete_repo&description=Pannello%20manuali%20completo" target="_blank" rel="noopener">apri GitHub</a>) e rientra nel pannello. Oppure elimina da <a href="https://github.com/${esc(DEL)}/settings" target="_blank" rel="noopener">GitHub → Settings</a>, in fondo alla pagina.</span></div>`;
+  else msg($("#delMsg"),"err","Eliminazione non riuscita: "+err.message);
+  $("#delGo").disabled=false;
+ }
+});
 
 /* ---------- nuovo brand ---------- */
 const dNew = $("#dNew");
