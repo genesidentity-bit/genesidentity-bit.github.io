@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pannello manuali di brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17161a;--mute:#6f6b6c;--line:#e4e0de;--soft:#f5f3f2;--bg:#fff;--act:#17161a;--ok:#1d7a46;--err:#c21c2c;--warn:#9a6a00;--info:#1f5fa8;
+--font:"Montserrat",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 var(--font);color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:600}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--act);border-color:var(--act);color:#fff}
+.btn.pri:hover{background:#000}
+.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.sm{min-height:32px;padding:0 12px;font-size:12px}
+.btn.icon{width:32px;min-height:32px;padding:0}
+.btn.danger{color:var(--err)}
+.btn.danger:hover{border-color:var(--err)}
+label.f{display:block;margin:0 0 16px}
+label.f>span,.lab{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+label.f small,.hint{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+input[type=text],input[type=password],input[type=url],textarea,select{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
+.msg{padding:10px 14px;border-radius:10px;font-size:13px;margin:12px 0;display:flex;gap:8px;align-items:flex-start}
+.msg.err{background:#fbecee;color:var(--err)}
+.msg.ok{background:#e9f5ee;color:var(--ok)}
+.msg.info{background:#eaf1fa;color:var(--info)}
+.msg::before{font-weight:700}
+.msg.err::before{content:"✕"}.msg.ok::before{content:"✓"}.msg.info::before{content:"i"}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ ACCESSO ============ -->
+<style>
+.login{min-height:100%;display:grid;place-items:center;padding:24px;background:var(--soft)}
+.login .card{width:min(100%,460px);background:#fff;border-radius:20px;padding:36px;border:1px solid var(--line)}
+.login h1{font-size:24px;margin-bottom:6px}
+.login p{color:var(--mute);margin:0 0 22px}
+.login ol{padding-left:18px;color:var(--mute);font-size:13px;margin:0 0 22px}
+.login ol li{margin-bottom:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+</style>
+<section class="login" id="vLogin" hidden>
+ <div class="card">
+  <h1>Pannello manuali</h1>
+  <p>Accedi con il tuo codice personale GitHub. Lo inserisci una volta sola su questo computer.</p>
+  <ol>
+   <li>Apri <a href="https://github.com/settings/tokens/new?scopes=repo&description=Pannello%20manuali" target="_blank" rel="noopener">github.com → nuovo codice</a> (il permesso "repo" è già selezionato).</li>
+   <li>In "Expiration" scegli la durata, poi premi "Generate token".</li>
+   <li>Copia il codice (inizia con <code>ghp_</code>) e incollalo qui.</li>
+  </ol>
+  <form id="fLogin">
+   <label class="f"><span>Codice personale GitHub</span><input type="password" id="tok" autocomplete="off" placeholder="ghp_…" required></label>
+   <button class="btn pri" style="width:100%">Entra</button>
+  </form>
+  <div id="loginMsg"></div>
+ </div>
+</section>
+
+<!-- ============ ELENCO BRAND ============ -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 28px;border-bottom:1px solid var(--line)}
+.top .who{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}
+.top .who img{width:28px;height:28px;border-radius:50%}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 28px 60px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.head h1{font-size:32px;line-height:1.1}
+.head p{margin:6px 0 0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.bc{border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;background:#fff;transition:border-color .2s}
+.bc:hover{border-color:var(--ink)}
+.bc .sw{display:flex;gap:6px}
+.bc .sw i{width:34px;height:34px;border-radius:50%;border:1px solid var(--line)}
+.bc h2{font-size:18px}
+.bc .repo{color:var(--mute);font-size:12px}
+.bc .acts{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:40px;text-align:center;color:var(--mute)}
+dialog{border:0;border-radius:20px;padding:30px;width:min(92vw,460px)}
+dialog::backdrop{background:#17161a66}
+dialog h2{font-size:20px;margin-bottom:14px}
+.steps{list-style:none;padding:0;margin:14px 0 0;font-size:13px}
+.steps li{display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--mute)}
+.steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.steps li.run{color:var(--ink)}.steps li.run::before{border-color:var(--ink);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.done{color:var(--ok)}.steps li.done::before{background:var(--ok);border-color:var(--ok)}
+.steps li.fail{color:var(--err)}.steps li.fail::before{background:var(--err);border-color:var(--err)}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<section id="vList" hidden>
+ <header class="top"><strong>Pannello manuali</strong><div class="who"><img id="avatar" alt=""><span id="login"></span><button class="btn sm" id="logout">Esci</button></div></header>
+ <div class="wrap">
+  <div class="head"><div><h1>Manuali di brand</h1><p>Scegli un manuale da modificare o creane uno nuovo.</p></div><button class="btn pri" id="newBtn">+ Nuovo brand</button></div>
+  <div id="listMsg"></div>
+  <div class="grid" id="grid"></div>
+ </div>
+ <dialog id="dNew">
+  <form id="fNew" method="dialog">
+   <h2>Nuovo brand</h2>
+   <label class="f"><span>Nome del brand</span><input type="text" id="nName" required placeholder="Es. Elmeg"></label>
+   <label class="f"><span>Nome del repository</span><input type="text" id="nRepo" required pattern="[A-Za-z0-9._\-]+"><small id="nUrl"></small></label>
+   <ul class="steps" id="nSteps" hidden></ul>
+   <div id="nMsg"></div>
+   <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+    <button type="button" class="btn" id="nCancel">Annulla</button>
+    <button class="btn pri" id="nGo">Crea</button>
+   </div>
+  </form>
+ </dialog>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<style>
+.ed{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.ebar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.ebar h1{font-size:15px}
+.ebar .st{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.ebar .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.ebar .st.dirty{color:var(--warn)}.ebar .st.dirty::before{background:var(--warn)}
+.ebar .st.busy::before{background:var(--info)}
+.ebar .sp{flex:1}
+.cols{display:grid;grid-template-columns:270px minmax(340px,440px) minmax(0,1fr);min-height:0}
+.tree{border-right:1px solid var(--line);overflow:auto;padding:14px 10px 40px}
+.tree .it{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer;font-size:13px;user-select:none}
+.tree .it:hover{background:var(--soft)}
+.tree .it.sel{background:var(--ink);color:#fff}
+.tree .it .code{font-size:11px;color:var(--mute);width:38px;flex:none}
+.tree .it.sel .code{color:#ffffffaa}
+.tree .it .grip{cursor:grab;color:var(--mute);font-size:12px;letter-spacing:-2px}
+.tree .it.sel .grip{color:#ffffff88}
+.tree .ch{margin-top:8px}
+.tree .ch>.it{font-weight:600}
+.tree .tv .it{padding-left:22px}
+.tree .it.over{box-shadow:inset 0 2px 0 var(--info)}
+.tree .add{display:block;width:calc(100% - 22px);margin:4px 0 4px 22px;text-align:left;border:0;background:none;color:var(--mute);font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.tree .add:hover{background:var(--soft);color:var(--ink)}
+.tree .ttl{font-size:11px;font-weight:600;color:var(--mute);padding:6px 10px;text-transform:uppercase;letter-spacing:.04em}
+.form{border-right:1px solid var(--line);overflow:auto;padding:22px 24px 60px}
+.form h2{font-size:20px;margin-bottom:4px}
+.form .sub{color:var(--mute);font-size:12px;margin-bottom:20px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.color{display:flex;gap:8px;align-items:center}
+.color input[type=color]{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;padding:0;overflow:hidden;cursor:pointer;flex:none;background:none}
+.color input[type=color]::-webkit-color-swatch-wrapper{padding:0}.color input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.drop{border:1.5px dashed var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.drop:hover,.drop.over{border-color:var(--ink);background:var(--soft)}
+.drop .th{width:64px;height:64px;border-radius:10px;background:var(--soft) center/contain no-repeat;flex:none;display:grid;place-items:center;color:var(--mute);font-size:22px}
+.drop .tx{flex:1;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.drop .tx b{display:block;color:var(--ink);font-size:13px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .rm{position:relative;z-index:2}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center}
+.seg button i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.rows .r{display:grid;grid-template-columns:1fr 1.4fr 32px;gap:8px;margin-bottom:8px;align-items:center}
+.rows.cols3 .r{grid-template-columns:1fr 150px 1fr 32px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.sec-h .lab{margin:0}
+.pv{background:var(--soft);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.pv .pvbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:12px;color:var(--mute)}
+.pv .frame{position:relative;overflow:hidden;margin:0 14px 14px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.pv iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:1100px){.cols{grid-template-columns:230px minmax(0,1fr)}.pv{display:none}}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.tree{max-height:40vh;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<section class="ed" id="vEdit" hidden>
+ <header class="ebar">
+  <button class="btn sm" id="back">← Manuali</button>
+  <h1 id="eTitle"></h1>
+  <span class="st" id="eState">Pubblicato</span>
+  <span class="sp"></span>
+  <a class="btn sm" id="eSite" target="_blank" rel="noopener">Apri sito</a>
+  <button class="btn pri sm" id="ePub" disabled>Pubblica</button>
+ </header>
+ <div class="cols">
+  <nav class="tree" id="tree" aria-label="Struttura del manuale"></nav>
+  <div class="form" id="form"></div>
+  <section class="pv"><div class="pvbar"><span>Anteprima dal vivo</span><span id="pvInfo"></span></div><div class="frame" id="pvFrame"><iframe id="pv" title="Anteprima del manuale"></iframe></div></section>
+ </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- utilità ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TEMPLATE = "manuale-template";
+const b64enc = str => btoa(unescape(encodeURIComponent(str)));
+const b64dec = b => decodeURIComponent(escape(atob(b.replace(/\n/g,""))));
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const cleanName = n => { const m=n.match(/^(.*?)(\.[a-z0-9]+)?$/i); return (slug(m[1])||"file")+(m[2]||"").toLowerCase(); };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+let toastT; const toast = t => { const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove("on"),2600); };
+const msg = (el,type,text) => { el.innerHTML = text?`<div class="msg ${type}">${esc(text)}</div>`:""; };
+
+let TOKEN = ""; try { TOKEN = localStorage.getItem("mi_token")||""; } catch(e){}
+let ME = null;
+
+async function gh(path, opts={}){
+ const r = await fetch("https://api.github.com"+path, {...opts, headers:{Authorization:"Bearer "+TOKEN, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opts.body?{"Content-Type":"application/json"}:{})}});
+ if (r.status===204) return null;
+ const j = await r.json().catch(()=>null);
+ if (!r.ok) { const e = new Error((j&&j.message)||("Errore "+r.status)); e.status=r.status; throw e; }
+ return j;
+}
+const getFile = (repo,path) => gh(`/repos/${repo}/contents/${path}?ref=main&t=${Date.now()}`);
+const putFile = (repo,path,contentB64,message,sha) => gh(`/repos/${repo}/contents/${path}`,{method:"PUT",body:JSON.stringify({message,content:contentB64,branch:"main",...(sha?{sha}:{})})});
+const siteURL = repo => { const [o,n]=repo.split("/"); return n.toLowerCase()===`${o.toLowerCase()}.github.io` ? `https://${n}/` : `https://${o.toLowerCase()}.github.io/${n}/`; };
+
+/* ---------- navigazione tra viste ---------- */
+const show = id => ["vLogin","vList","vEdit"].forEach(v=>$("#"+v).hidden = v!==id);
+async function route(){
+ if (!TOKEN) return show("vLogin");
+ if (!ME) { try { ME = await gh("/user"); } catch(e){ TOKEN=""; try{localStorage.removeItem("mi_token")}catch(_){}; show("vLogin"); msg($("#loginMsg"),"err","Codice non valido o scaduto. Creane uno nuovo."); return; } }
+ $("#avatar").src = ME.avatar_url; $("#login").textContent = ME.login;
+ const h = location.hash.slice(1);
+ if (h.startsWith("edit-")) { openEditor(h.slice(5).replace("--","/")); }
+ else { show("vList"); loadList(); }
+}
+addEventListener("hashchange", ()=>{ if (dirty && !location.hash.startsWith("#edit-") && !confirm("Ci sono modifiche non pubblicate. Uscire lo stesso?")) { history.replaceState(null,"","#edit-"+REPO.replace("/","--")); return; } route(); });
+addEventListener("beforeunload", e=>{ if (dirty) { e.preventDefault(); e.returnValue=""; } });
+
+/* ---------- accesso ---------- */
+$("#fLogin").addEventListener("submit", async e=>{
+ e.preventDefault(); TOKEN = $("#tok").value.trim(); ME = null;
+ msg($("#loginMsg"),"info","Verifica in corso…");
+ try { ME = await gh("/user"); try{localStorage.setItem("mi_token",TOKEN)}catch(_){}; msg($("#loginMsg")); $("#tok").value=""; location.hash=""; route(); }
+ catch(err){ msg($("#loginMsg"),"err","Codice non valido: "+err.message); TOKEN=""; }
+});
+$("#logout").addEventListener("click", ()=>{ try{localStorage.removeItem("mi_token")}catch(_){}; TOKEN=""; ME=null; show("vLogin"); });
+
+/* ---------- elenco brand ---------- */
+async function loadList(){
+ const grid = $("#grid"); grid.innerHTML = `<div class="empty">Caricamento dei manuali…</div>`; msg($("#listMsg"));
+ try {
+  const repos = (await gh("/user/repos?per_page=100&affiliation=owner&sort=updated")).filter(r=>!r.is_template && !r.archived);
+  const found = (await Promise.all(repos.map(async r=>{
+   try { const f = await getFile(r.full_name,"content/brand.json"); return {repo:r.full_name, brand:JSON.parse(b64dec(f.content)), updated:r.pushed_at}; } catch(e){ return null; }
+  }))).filter(Boolean);
+  if (!found.length) { grid.innerHTML = `<div class="empty">Nessun manuale ancora. Premi "Nuovo brand" per crearne uno.</div>`; return; }
+  grid.innerHTML = found.map(f=>`<article class="bc">
+   <div class="sw"><i style="background:${esc(f.brand.primary||"#ddd")}"></i><i style="background:${esc(f.brand.sidebar||"#000")}"></i></div>
+   <div><h2>${esc(f.brand.name||f.repo)}</h2><div class="repo">${esc(f.repo.split("/")[1])} · aggiornato il ${new Date(f.updated).toLocaleDateString("it-IT")}</div></div>
+   <div class="acts"><a class="btn pri sm" href="#edit-${esc(f.repo.replace("/","--"))}">Modifica</a><a class="btn sm" href="${esc(siteURL(f.repo))}" target="_blank" rel="noopener">Apri sito</a></div>
+  </article>`).join("");
+ } catch(e){ grid.innerHTML=""; msg($("#listMsg"),"err","Impossibile leggere i repository: "+e.message); }
+}
+
+/* ---------- nuovo brand ---------- */
+const dNew = $("#dNew");
+$("#newBtn").addEventListener("click", ()=>{ $("#fNew").reset(); $("#nSteps").hidden=true; msg($("#nMsg")); $("#nGo").disabled=false; $("#nUrl").textContent=""; dNew.showModal(); $("#nName").focus(); });
+$("#nCancel").addEventListener("click", ()=>dNew.close());
+$("#nName").addEventListener("input", e=>{ $("#nRepo").value = "manuale-"+slug(e.target.value); $("#nRepo").dispatchEvent(new Event("input")); });
+$("#nRepo").addEventListener("input", e=>{ $("#nUrl").textContent = e.target.value ? "Sito: "+siteURL(ME.login+"/"+e.target.value) : ""; });
+$("#fNew").addEventListener("submit", async e=>{
+ e.preventDefault();
+ const name = $("#nName").value.trim(), rname = $("#nRepo").value.trim(), repo = ME.login+"/"+rname;
+ const labels = ["Creo il repository dal modello","Attendo la copia dei file","Imposto il nome del brand","Metto online il sito"];
+ const ul = $("#nSteps"); ul.hidden=false; ul.innerHTML = labels.map(l=>`<li>${l}</li>`).join("");
+ const li = [...ul.children]; const step = (i,c) => li[i].className=c;
+ $("#nGo").disabled=true; msg($("#nMsg"));
+ try {
+  step(0,"run"); await gh(`/repos/${ME.login}/${TEMPLATE}/generate`,{method:"POST",body:JSON.stringify({owner:ME.login,name:rname,private:false})}); step(0,"done");
+  step(1,"run"); let f=null; for (let i=0;i<20 && !f;i++){ await sleep(1500); try{ f=await getFile(repo,"content/brand.json"); }catch(_){} } if(!f) throw new Error("La copia dei file non è arrivata. Riprova tra poco."); step(1,"done");
+  step(2,"run"); const b = JSON.parse(b64dec(f.content)); b.name = name; await putFile(repo,"content/brand.json",b64enc(JSON.stringify(b,null,2)+"\n"),"Nome del brand: "+name,f.sha); step(2,"done");
+  step(3,"run"); try { await gh(`/repos/${repo}/pages`,{method:"POST",body:JSON.stringify({build_type:"legacy",source:{branch:"main",path:"/"}})}); step(3,"done"); }
+  catch(err){ step(3,"fail"); msg($("#nMsg"),"info","Sito non attivato in automatico ("+err.message+"). Attivalo da GitHub: Settings → Pages → branch main."); await sleep(2500); }
+  dNew.close(); location.hash = "edit-"+repo.replace("/","--");
+ } catch(err){ li.forEach(x=>{ if(x.className==="run") x.className="fail"; }); msg($("#nMsg"),"err",err.message); $("#nGo").disabled=false; }
+});
+
+/* ---------- editor ---------- */
+let REPO="", BRAND=null, MANUAL=null, SHA={}, SAVED={}, SEL={t:"brand"}, dirty=false, MEDIA={}, pvReady=false;
+const codeOf = (ci,ti) => (MANUAL[ci].letter||"?")+String(ti+1).padStart(2,"0");
+const lab = c => c[0]+"."+c.slice(1);
+const blankT = () => ({title:"Nuova tavola",text:"",image:"",download:"",background:"bianco",specs:[],colors:[],font:""});
+
+async function openEditor(repo){
+ show("vEdit"); REPO = repo; $("#eTitle").textContent = repo.split("/")[1]; $("#eSite").href = siteURL(repo);
+ $("#form").innerHTML = `<p class="hint">Caricamento…</p>`; $("#tree").innerHTML=""; MEDIA={}; pvReady=false;
+ try {
+  const [bf,mf,ix] = await Promise.all(["content/brand.json","content/manual.json","index.html"].map(p=>getFile(repo,p)));
+  BRAND = JSON.parse(b64dec(bf.content)); MANUAL = JSON.parse(b64dec(mf.content));
+  MANUAL.forEach(c=>{ c.tavole=c.tavole||[]; c.tavole.forEach(t=>{ t.specs=t.specs||[]; t.colors=t.colors||[]; }); });
+  SHA = {brand:bf.sha, manual:mf.sha}; SAVED = {brand:JSON.stringify(BRAND), manual:JSON.stringify(MANUAL)};
+  setDirty(); SEL={t:"brand"}; renderTree(); renderForm(); loadPreview(b64dec(ix.content));
+ } catch(e){ $("#form").innerHTML = `<div class="msg err">Impossibile aprire il manuale: ${esc(e.message)}</div>`; }
+}
+$("#back").addEventListener("click", ()=>{ location.hash=""; });
+
+function setDirty(){
+ dirty = JSON.stringify(BRAND)!==SAVED.brand || JSON.stringify(MANUAL)!==SAVED.manual;
+ const s=$("#eState"); s.className="st"+(dirty?" dirty":""); s.textContent = dirty?"Modifiche non pubblicate":"Pubblicato";
+ $("#ePub").disabled = !dirty;
+}
+let pvT; function changed(){ setDirty(); clearTimeout(pvT); pvT=setTimeout(sendPreview,120); }
+
+/* --- albero a sinistra --- */
+function renderTree(){
+ const t = $("#tree");
+ const it = (sel,attrs,code,label,drag) => `<div class="it${sel?" sel":""}" ${attrs} tabindex="0" ${drag?'draggable="true"':""}>${drag?'<span class="grip" aria-hidden="true">⋮⋮</span>':""}${code!=null?`<span class="code">${esc(code)}</span>`:""}<span>${esc(label)}</span></div>`;
+ t.innerHTML = `<div class="ttl">Impostazioni</div>${it(SEL.t==="brand",'data-k="brand"',null,"Brand: nome, colori, logo")}
+ <div class="ttl" style="margin-top:14px">Capitoli e tavole</div>` +
+ MANUAL.map((c,ci)=>`<div class="ch">${it(SEL.t==="ch"&&SEL.c===ci,`data-k="ch" data-c="${ci}"`,c.letter,c.title||"Capitolo",true)}
+  <div class="tv">${c.tavole.map((tv,ti)=>it(SEL.t==="tv"&&SEL.c===ci&&SEL.i===ti,`data-k="tv" data-c="${ci}" data-i="${ti}"`,lab(codeOf(ci,ti)),tv.title||"Tavola",true)).join("")}
+  <button class="add" data-add="${ci}">+ Aggiungi tavola</button></div></div>`).join("") +
+ `<button class="add" style="margin-left:0;width:100%" id="addCh">+ Aggiungi capitolo</button>`;
+}
+$("#tree").addEventListener("click", e=>{
+ const add = e.target.closest("[data-add]");
+ if (add){ const ci=+add.dataset.add; MANUAL[ci].tavole.push(blankT()); SEL={t:"tv",c:ci,i:MANUAL[ci].tavole.length-1}; changed(); renderTree(); renderForm(); return; }
+ if (e.target.closest("#addCh")){ const used=new Set(MANUAL.map(c=>c.letter)); const L=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(l=>!used.has(l))||"Z"; MANUAL.push({letter:L,title:"Nuovo capitolo",intro:"",tavole:[]}); SEL={t:"ch",c:MANUAL.length-1}; changed(); renderTree(); renderForm(); return; }
+ const it = e.target.closest(".it"); if (!it) return;
+ SEL = it.dataset.k==="brand"?{t:"brand"}:it.dataset.k==="ch"?{t:"ch",c:+it.dataset.c}:{t:"tv",c:+it.dataset.c,i:+it.dataset.i};
+ renderTree(); renderForm(); sendPreview();
+});
+$("#tree").addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("it")){ e.preventDefault(); e.target.click(); } });
+/* trascina per riordinare: tavole (anche tra capitoli) e capitoli */
+let DRAG=null;
+$("#tree").addEventListener("dragstart", e=>{ const it=e.target.closest(".it[draggable]"); if(!it) return; DRAG={k:it.dataset.k,c:+it.dataset.c,i:+it.dataset.i}; e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain","x"); });
+$("#tree").addEventListener("dragover", e=>{ const it=e.target.closest(".it[draggable]"); if(!it||!DRAG) return; if(DRAG.k==="ch"&&it.dataset.k!=="ch") return; e.preventDefault(); document.querySelectorAll(".it.over").forEach(x=>x.classList.remove("over")); it.classList.add("over"); });
+$("#tree").addEventListener("dragleave", e=>{ e.target.closest?.(".it")?.classList.remove("over"); });
+$("#tree").addEventListener("drop", e=>{
+ const it=e.target.closest(".it[draggable]"); if(!it||!DRAG) return; e.preventDefault();
+ const to={k:it.dataset.k,c:+it.dataset.c,i:+it.dataset.i};
+ if (DRAG.k==="ch"){ const [m]=MANUAL.splice(DRAG.c,1); MANUAL.splice(to.c,0,m); SEL={t:"ch",c:to.c}; }
+ else { const [m]=MANUAL[DRAG.c].tavole.splice(DRAG.i,1); const ti = to.k==="ch"?0:to.i; MANUAL[to.c].tavole.splice(ti,0,m); SEL={t:"tv",c:to.c,i:ti}; }
+ DRAG=null; changed(); renderTree(); renderForm();
+});
+$("#tree").addEventListener("dragend", ()=>{ DRAG=null; document.querySelectorAll(".it.over").forEach(x=>x.classList.remove("over")); });
+
+/* --- campi --- */
+const fText = (k,label,val,hint="",ph="") => `<label class="f"><span>${label}</span><input type="text" data-f="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${hint?`<small>${hint}</small>`:""}</label>`;
+const fArea = (k,label,val,hint="") => `<label class="f"><span>${label}</span><textarea data-f="${k}">${esc(val)}</textarea>${hint?`<small>${hint}</small>`:""}</label>`;
+const fColor = (k,label,val) => `<div class="f" style="margin-bottom:16px"><span class="lab">${label}</span><div class="color"><input type="color" data-f="${k}" data-pair="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(val)?val:"#000000")}" aria-label="${label}"><input type="text" data-f="${k}" data-pair="${k}" value="${esc(val)}" placeholder="#000000"></div></div>`;
+const fDrop = (k,label,val,kind) => { const isImg=/\.(png|jpe?g|gif|webp|svg)$/i.test(val||""); const src=val?(MEDIA[val]||siteURL(REPO)+val):"";
+ return `<div class="f" style="margin-bottom:16px"><span class="lab">${label}</span><div class="drop" data-drop="${k}" data-kind="${kind}">
+ <div class="th" style="${isImg?`background-image:url('${esc(src)}')`:""}">${isImg?"":(val?"📄":"+")}</div>
+ <div class="tx">${val?`<b>${esc(val.split("/").pop())}</b>Trascina un altro file per sostituirlo`:`<b>Trascina qui il file</b>oppure clicca per sceglierlo${kind==="image"?" · JPG, PNG, SVG, WebP":""}`}</div>
+ ${val?`<button type="button" class="btn icon sm rm" data-rm="${k}" aria-label="Rimuovi">✕</button>`:""}
+ <input type="file" ${kind==="image"?'accept="image/*"':""} data-file="${k}" aria-label="${label}"></div></div>`; };
+
+function renderForm(){
+ const F = $("#form");
+ if (SEL.t==="brand"){
+  const b=BRAND;
+  F.innerHTML = `<h2>Brand</h2><p class="sub">Valgono per tutto il manuale.</p>
+  ${fText("b.name","Nome del brand",b.name)}
+  ${fText("b.title","Testo della home",b.title,"Appare in alto a destra nella prima schermata.")}
+  <div class="row2">${fColor("b.primary","Colore principale",b.primary||"")}${fColor("b.sidebar","Barra laterale",b.sidebar||"")}</div>
+  ${fColor("b.sidebarText","Testo barra laterale",b.sidebarText||"")}
+  ${fText("b.font","Google Font",b.font,'Nome esatto da <a href="https://fonts.google.com" target="_blank" rel="noopener">fonts.google.com</a>, es. Montserrat.',"Montserrat")}
+  ${fDrop("b.logo","Logo (positivo)",b.logo,"image")}
+  ${fDrop("b.logoNegative","Logo per barra scura (facoltativo)",b.logoNegative,"image")}`;
+ } else if (SEL.t==="ch"){
+  const c=MANUAL[SEL.c];
+  F.innerHTML = `<h2>Capitolo ${esc(c.letter)}</h2><p class="sub">${c.tavole.length} tavole · trascina le voci a sinistra per cambiare l'ordine.</p>
+  <div class="row2" style="grid-template-columns:90px 1fr">${fText("c.letter","Lettera",c.letter)}${fText("c.title","Titolo",c.title)}</div>
+  ${fArea("c.intro","Nota introduttiva (facoltativa)",c.intro||"","Appare dopo la copertina del capitolo.")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="addTv">+ Aggiungi tavola</button><button class="btn sm danger" data-act="delCh">Elimina capitolo</button></div>`;
+ } else {
+  const t=MANUAL[SEL.c].tavole[SEL.i];
+  F.innerHTML = `<h2>${esc(lab(codeOf(SEL.c,SEL.i)))} ${esc(t.title)}</h2><p class="sub">Capitolo ${esc(MANUAL[SEL.c].letter)}. ${esc(MANUAL[SEL.c].title)} · la numerazione segue l'ordine.</p>
+  ${fText("t.title","Titolo",t.title)}
+  ${fArea("t.text","Testo",t.text||"")}
+  ${fDrop("t.image","Immagine della tavola",t.image,"image")}
+  ${fDrop("t.download","File da scaricare (zip, pdf…)",t.download,"file")}
+  <div class="f"><span class="lab">Sfondo</span><div class="seg" role="group" aria-label="Sfondo">${[["bianco","#fff"],["nero","#000"],["colore","var(--pc)"]].map(([v,c])=>`<button type="button" data-bg="${v}" class="${(t.background||"bianco")===v?"on":""}" style="--pc:${esc(BRAND.primary||"#c00")}"><i style="background:${c}"></i>${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</div></div>
+  <div class="sec-h"><span class="lab">Specifiche</span><button class="btn sm" data-act="addSpec">+ Riga</button></div>
+  <div class="rows" id="specs">${t.specs.map((s,k)=>`<div class="r"><input type="text" data-spec="${k}" data-p="label" value="${esc(s.label)}" placeholder="Es. Formato" aria-label="Etichetta"><input type="text" data-spec="${k}" data-p="value" value="${esc(s.value)}" placeholder="Es. A4 (210×297)" aria-label="Valore"><button type="button" class="btn icon sm" data-rmspec="${k}" aria-label="Elimina riga">✕</button></div>`).join("")||`<p class="hint">Nessuna specifica.</p>`}</div>
+  <div class="sec-h"><span class="lab">Colori (per le tavole colore)</span><button class="btn sm" data-act="addCol">+ Colore</button></div>
+  <div class="rows cols3" id="cols">${t.colors.map((s,k)=>`<div class="r"><input type="text" data-col="${k}" data-p="name" value="${esc(s.name)}" placeholder="Nome" aria-label="Nome colore"><div class="color"><input type="color" data-col="${k}" data-p="hex" value="${esc(/^#[0-9a-f]{6}$/i.test(s.hex)?s.hex:"#000000")}" aria-label="Colore"><input type="text" data-col="${k}" data-p="hex" value="${esc(s.hex)}" aria-label="HEX"></div><input type="text" data-col="${k}" data-p="values" value="${esc(s.values)}" placeholder="PMS · CMYK · RGB" aria-label="Valori"><button type="button" class="btn icon sm" data-rmcol="${k}" aria-label="Elimina colore">✕</button></div>`).join("")||`<p class="hint">Nessun colore.</p>`}</div>
+  <div class="sec-h"><span class="lab">Campione font (facoltativo)</span></div>
+  ${fText("t.font","Google Font da mostrare",t.font||"","Se compilato, al posto dell'immagine appare un campione del carattere.")}
+  <div style="margin-top:24px"><button class="btn sm danger" data-act="delTv">Elimina tavola</button></div>`;
+ }
+}
+const target = k => k.startsWith("b.")?BRAND:k.startsWith("c.")?MANUAL[SEL.c]:MANUAL[SEL.c].tavole[SEL.i];
+$("#form").addEventListener("input", e=>{
+ const el=e.target;
+ if (el.dataset.f){ const k=el.dataset.f; target(k)[k.slice(2)] = el.value;
+  if (el.dataset.pair) document.querySelectorAll(`[data-pair="${k}"]`).forEach(x=>{ if(x!==el && (x.type!=="color"||/^#[0-9a-f]{6}$/i.test(el.value))) x.value=el.value; });
+  if (k==="t.title"||k==="c.title"||k==="c.letter"){ renderTree(); const h=$("#form h2"); if(h) h.textContent = k.startsWith("c.")?"Capitolo "+MANUAL[SEL.c].letter:lab(codeOf(SEL.c,SEL.i))+" "+MANUAL[SEL.c].tavole[SEL.i].title; }
+  changed(); return; }
+ const t = SEL.t==="tv" && MANUAL[SEL.c].tavole[SEL.i];
+ if (el.dataset.spec!=null){ t.specs[+el.dataset.spec][el.dataset.p]=el.value; changed(); return; }
+ if (el.dataset.col!=null){ t.colors[+el.dataset.col][el.dataset.p]=el.value; el.closest(".r").querySelectorAll(`[data-p="${el.dataset.p}"]`).forEach(x=>{ if(x!==el&&(x.type!=="color"||/^#[0-9a-f]{6}$/i.test(el.value))) x.value=el.value; }); changed(); }
+});
+$("#form").addEventListener("click", e=>{
+ const b=e.target.closest("button"); if(!b) return;
+ const t = SEL.t==="tv" && MANUAL[SEL.c].tavole[SEL.i];
+ if (b.dataset.bg){ t.background=b.dataset.bg; renderForm(); changed(); return; }
+ if (b.dataset.rmspec!=null){ t.specs.splice(+b.dataset.rmspec,1); renderForm(); changed(); return; }
+ if (b.dataset.rmcol!=null){ t.colors.splice(+b.dataset.rmcol,1); renderForm(); changed(); return; }
+ if (b.dataset.rm){ e.preventDefault(); const k=b.dataset.rm; target(k)[k.slice(2)]=""; renderForm(); changed(); return; }
+ const a=b.dataset.act;
+ if (a==="addSpec"){ t.specs.push({label:"",value:""}); renderForm(); $("#specs .r:last-child input")?.focus(); changed(); }
+ if (a==="addCol"){ t.colors.push({name:"",hex:"#000000",values:""}); renderForm(); changed(); }
+ if (a==="addTv"){ MANUAL[SEL.c].tavole.push(blankT()); SEL={t:"tv",c:SEL.c,i:MANUAL[SEL.c].tavole.length-1}; renderTree(); renderForm(); changed(); }
+ if (a==="delTv" && confirm(`Eliminare la tavola "${t.title}"? Il file caricato resta nella cartella uploads.`)){ MANUAL[SEL.c].tavole.splice(SEL.i,1); SEL={t:"ch",c:SEL.c}; renderTree(); renderForm(); changed(); }
+ if (a==="delCh" && confirm(`Eliminare il capitolo ${MANUAL[SEL.c].letter} con tutte le sue tavole?`)){ MANUAL.splice(SEL.c,1); SEL={t:"brand"}; renderTree(); renderForm(); changed(); }
+});
+/* caricamento file: va subito nel repository (cartella uploads) */
+$("#form").addEventListener("change", e=>{ const el=e.target; if(el.dataset.file && el.files[0]) upload(el.dataset.file, el.files[0]); });
+$("#form").addEventListener("dragover", e=>{ const d=e.target.closest(".drop"); if(d){ e.preventDefault(); d.classList.add("over"); } });
+$("#form").addEventListener("dragleave", e=>{ e.target.closest(".drop")?.classList.remove("over"); });
+$("#form").addEventListener("drop", e=>{ const d=e.target.closest(".drop"); if(!d) return; e.preventDefault(); d.classList.remove("over"); const f=e.dataTransfer.files[0]; if(f) upload(d.dataset.drop,f); });
+
+async function upload(k, file){
+ if (file.size > 50*1024*1024) return toast("File troppo grande: massimo 50 MB.");
+ const obj = target(k), field = k.slice(2), drop = document.querySelector(`[data-drop="${k}"]`);
+ if (drop) drop.querySelector(".tx").innerHTML = `<b>Caricamento di ${esc(file.name)}…</b>non chiudere la pagina`;
+ setBusy(true);
+ try {
+  const data = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(",")[1]); r.onerror=rej; r.readAsDataURL(file); });
+  let name = cleanName(file.name), path = "uploads/"+name, n=1;
+  while (true){ try { await getFile(REPO,path); n++; path = "uploads/"+name.replace(/(\.[^.]+)?$/,m=>`-${n}${m}`); } catch(err){ if(err.status===404) break; throw err; } }
+  await putFile(REPO, path, data, "Carica "+path.split("/").pop());
+  MEDIA[path] = URL.createObjectURL(file);
+  obj[field] = path; renderForm(); changed(); toast("File caricato");
+ } catch(err){ toast("Caricamento non riuscito: "+err.message); renderForm(); }
+ setBusy(false);
+}
+function setBusy(on){ const s=$("#eState"); if(on){ s.className="st busy"; s.textContent="Caricamento…"; } else setDirty(); }
+
+/* pubblica */
+$("#ePub").addEventListener("click", async ()=>{
+ const b=$("#ePub"); b.disabled=true; setBusy(true); $("#eState").textContent="Pubblicazione…";
+ try {
+  const jb = JSON.stringify(BRAND), jm = JSON.stringify(MANUAL);
+  if (jb!==SAVED.brand){ const r = await putFile(REPO,"content/brand.json",b64enc(JSON.stringify(BRAND,null,2)+"\n"),"Aggiorna brand",SHA.brand); SHA.brand=r.content.sha; SAVED.brand=jb; }
+  if (jm!==SAVED.manual){ const r = await putFile(REPO,"content/manual.json",b64enc(JSON.stringify(MANUAL,null,2)+"\n"),"Aggiorna capitoli e tavole",SHA.manual); SHA.manual=r.content.sha; SAVED.manual=jm; }
+  setDirty(); toast("Pubblicato: il sito si aggiorna in circa un minuto");
+ } catch(err){
+  setDirty();
+  if (err.status===409) toast("Il manuale è stato cambiato altrove. Ricarica la pagina prima di pubblicare.");
+  else toast("Pubblicazione non riuscita: "+err.message);
+ }
+});
+
+/* --- anteprima dal vivo --- */
+const SITE_W = 1440, SITE_H = 900;
+function fitPreview(){ const fr=$("#pvFrame"), f=$("#pv"); if(!fr.clientWidth) return; const s=Math.min(fr.clientWidth/SITE_W, fr.clientHeight/SITE_H); f.style.width=SITE_W+"px"; f.style.height=SITE_H+"px"; f.style.transform=`scale(${s})`; f.style.left=((fr.clientWidth-SITE_W*s)/2)+"px"; f.style.top=((fr.clientHeight-SITE_H*s)/2)+"px"; $("#pvInfo").textContent = `${Math.round(s*100)}% · schermo ${SITE_W}×${SITE_H}`; }
+new ResizeObserver(fitPreview).observe($("#pvFrame"));
+function loadPreview(html){
+ // il sito viene caricato dal repository e riceve i contenuti dal pannello, anche quelli non ancora pubblicati
+ const base = `<base href="${siteURL(REPO)}"><script>window.__preview=true<\/script>`;
+ const f=$("#pv"); f.onload = ()=>{ pvReady=true; sendPreview(); };
+ f.srcdoc = html.replace(/<head>/i, "<head>"+base);
+ fitPreview();
+}
+function sendPreview(){
+ if (!pvReady || !BRAND) return;
+ const goto = SEL.t==="brand" ? "home" : SEL.t==="ch" ? "chap-"+MANUAL[SEL.c].letter : codeOf(SEL.c,SEL.i);
+ $("#pv").contentWindow.postMessage({type:"manuale-preview", brand:BRAND, manual:MANUAL, media:MEDIA, goto}, "*");
+}
+
+route();
+}
+</script>
+</body>
+</html>
