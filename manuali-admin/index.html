@@ -375,7 +375,12 @@ function renderForm(){
   ${fColor("b.sidebarText","Testo barra laterale",b.sidebarText||"")}
   ${fText("b.font","Google Font",b.font,'Nome esatto da <a href="https://fonts.google.com" target="_blank" rel="noopener">fonts.google.com</a>, es. Montserrat.',"Montserrat")}
   ${fDrop("b.logo","Logo (positivo)",b.logo,"image")}
-  ${fDrop("b.logoNegative","Logo per barra scura (facoltativo)",b.logoNegative,"image")}`;
+  ${fDrop("b.logoNegative","Logo per barra scura (facoltativo)",b.logoNegative,"image")}
+  <div class="sec-h"><span class="lab">Copertine dei capitoli</span></div>
+  <div class="f"><div class="seg" role="group" aria-label="Stile copertine">${[["pieno","Colore pieno"],["disco","Disco"],["immagine","Immagine"]].map(([v,l])=>`<button type="button" data-set="b.coverStyle" data-val="${v}" class="${(b.coverStyle||"")===v?"on":""}">${l}</button>`).join("")}</div>
+  <small class="hint">Vale per tutte le copertine di questo manuale. Se non scegli, resta lo stile del modello.</small></div>
+  ${b.coverStyle==="immagine"?`${fDrop("b.coverImage","Immagine delle copertine",b.coverImage,"image")}
+  <div class="f"><span class="lab">Colore del titolo</span><div class="seg" role="group" aria-label="Colore del titolo">${[["bianco","Bianco"],["nero","Nero"]].map(([v,l])=>`<button type="button" data-set="b.coverText" data-val="${v}" class="${(b.coverText||"bianco")===v?"on":""}">${l}</button>`).join("")}</div><small class="hint">Scegli quello che si legge meglio sull'immagine.</small></div>`:""}`;
  } else if (SEL.t==="ch"){
   const c=MANUAL[SEL.c];
   F.innerHTML = `<h2>Capitolo ${esc(c.letter)}</h2><p class="sub">${c.tavole.length} tavole · trascina le voci a sinistra per cambiare l'ordine.</p>
@@ -421,6 +426,7 @@ const wrapSel = (ta, mark) => {
 $("#form").addEventListener("keydown", e=>{ if(e.target.tagName==="TEXTAREA"&&(e.metaKey||e.ctrlKey)&&/^[bi]$/i.test(e.key)){ e.preventDefault(); wrapSel(e.target, e.key.toLowerCase()==="b"?"**":"*"); } });
 $("#form").addEventListener("click", e=>{
  const b=e.target.closest("button"); if(!b) return;
+ if (b.dataset.set){ const k=b.dataset.set; target(k)[k.slice(2)]=b.dataset.val; renderForm(); changed(); return; }
  if (b.dataset.wrap){ wrapSel(document.querySelector(`textarea[data-f="${b.dataset.for}"]`), b.dataset.wrap); return; }
  const t = SEL.t==="tv" && MANUAL[SEL.c].tavole[SEL.i];
  if (b.dataset.bg){ t.background=b.dataset.bg; renderForm(); changed(); return; }
