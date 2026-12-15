@@ -46,7 +46,7 @@ h1,h2,h3{margin:0;font-weight:600}
 .btn.icon{width:32px;min-height:32px;padding:0}
 .btn.danger{color:var(--err)}
 .btn.danger:hover{border-color:var(--err)}
-label.f{display:block;margin:0 0 16px}
+label.f,div.f{display:block;margin:0 0 18px}
 label.f>span,.lab{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
 label.f small,.hint{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 input[type=text],input[type=password],input[type=url],textarea,select{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--field);border-radius:10px;background:#fff;font-size:14px}
@@ -192,7 +192,7 @@ dialog h2{font-size:20px;margin-bottom:14px}
 .drop .tx b{display:block;color:var(--ink);font-size:13px}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .drop .rm{position:relative;z-index:2}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center}
 .seg button i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}
 .seg button.on{background:var(--ink);color:#fff}
@@ -416,8 +416,8 @@ function renderForm(){
   <div class="f"><span class="lab">Fondo</span>${segs("b.homeBg",[["bianco","Bianco"],["colore","Colore"],["nero","Nero"],["immagine","Immagine"]],b.homeBg||"bianco")}</div>
   ${(b.logo||b.homeLogo==="nessuno")?"":`<div class="msg warn">Nessun logo caricato: il sito mostra un logo provvisorio con il nome. Carica il logo qui sopra oppure scegli Logo: Nessuno.</div>`}
   ${b.homeBg==="immagine"?`${fDrop("b.homeImage","Immagine di fondo della home",b.homeImage,"image")}<div class="f"><span class="lab">Colore dei testi</span>${segs("b.homeText",[["nero","Nero"],["bianco","Bianco"]],b.homeText||"nero")}</div>`:""}
-  <div class="row2"><div class="f"><span class="lab">Logo</span>${segs("b.homeLogo",[["positivo","Positivo"],["negativo","Negativo"],["nessuno","Nessuno"]],b.homeLogo||"positivo")}<small class="hint">"Nessuno" se il logo è già nell'immagine di fondo.</small></div>
-  <div class="f"><span class="lab">Dimensione logo</span>${segs("b.homeLogoSize",[["piccolo","S"],["medio","M"],["grande","L"]],b.homeLogoSize||"medio")}</div></div>
+  <div class="f"><span class="lab">Logo</span>${segs("b.homeLogo",[["positivo","Positivo"],["negativo","Negativo"],["nessuno","Nessuno"]],b.homeLogo||"positivo")}<small class="hint">"Nessuno" se il logo è già nell'immagine di fondo.</small></div>
+  <div class="f"><span class="lab">Dimensione logo</span>${segs("b.homeLogoSize",[["piccolo","Piccolo"],["medio","Medio"],["grande","Grande"]],b.homeLogoSize||"medio")}</div>
   <div class="sec-h"><span class="lab">Copertine dei capitoli</span></div>
   <div class="f"><div class="seg" role="group" aria-label="Stile copertine">${[["pieno","Colore pieno"],["disco","Disco"],["immagine","Immagine"]].map(([v,l])=>`<button type="button" data-set="b.coverStyle" data-val="${v}" class="${(b.coverStyle||"")===v?"on":""}">${l}</button>`).join("")}</div>
   <small class="hint">Vale per tutte le copertine di questo manuale. Se non scegli, resta lo stile del modello.</small></div>
