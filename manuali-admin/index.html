@@ -125,7 +125,7 @@ dialog h2{font-size:20px;margin-bottom:14px}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <section id="vList" hidden>
- <header class="top"><strong>Pannello manuali</strong><div class="who"><img id="avatar" alt=""><span id="login"></span><button class="btn sm" id="logout">Esci</button></div></header>
+ <header class="top"><strong>Pannello manuali</strong><div class="who"><span id="rl" class="hint" title="Richieste a GitHub rimaste in quest'ora (vale per tutto il tuo account)"></span><img id="avatar" alt=""><span id="login"></span><button class="btn sm" id="logout">Esci</button></div></header>
  <div class="wrap">
   <div class="head"><div><h1>Manuali di brand</h1><p>Scegli un manuale da modificare o creane uno nuovo.</p></div><button class="btn pri" id="newBtn">+ Nuovo brand</button></div>
   <div id="listMsg"></div>
@@ -309,6 +309,7 @@ let ME = null;
 
 async function gh(path, opts={}){
  const r = await fetch("https://api.github.com"+path, {...opts, headers:{Authorization:"Bearer "+TOKEN, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opts.body?{"Content-Type":"application/json"}:{})}});
+ const rem=r.headers.get("x-ratelimit-remaining"), lim=r.headers.get("x-ratelimit-limit"); if(rem&&lim){ const el=document.getElementById("rl"); if(el){ el.textContent=`Richieste: ${rem}/${lim}`; el.style.color = rem<500 ? "var(--err)" : ""; } }
  if (r.status===204) return null;
  const j = await r.json().catch(()=>null);
  if (!r.ok) {
