@@ -309,10 +309,12 @@ let TOKEN = ""; try { TOKEN = localStorage.getItem("mi_token")||""; } catch(e){}
 let ME = null;
 
 async function gh(path, opts={}){
- const r = await fetch("https://api.github.com"+path, {...opts, headers:{Authorization:"Bearer "+TOKEN, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opts.body?{"Content-Type":"application/json"}:{})}});
+ const r = await fetch("https://api.github.com"+path, {...opts, cache:"no-store", headers:{Authorization:"Bearer "+TOKEN, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opts.body?{"Content-Type":"application/json"}:{}), ...(opts.headers||{})}});
+ if (opts.raw) return r;
  const rem=r.headers.get("x-ratelimit-remaining"), lim=r.headers.get("x-ratelimit-limit"); if(rem&&lim){ document.querySelectorAll(".rlc").forEach(el=>{ el.textContent=`Richieste: ${rem}/${lim}`; el.style.color = rem<500 ? "var(--err)" : "var(--mute)"; }); }
  if (r.status===204) return null;
  const j = await r.json().catch(()=>null);
+ if (r.status===401 && TOKEN) { forgetLogin("Il codice non è più valido. Creane uno nuovo."); }
  if (!r.ok) {
   let m=(j&&j.message)||("Errore "+r.status);
   if ((r.status===403||r.status===429) && (r.headers.get("x-ratelimit-remaining")==="0" || /rate limit/i.test(m))) {
@@ -322,15 +324,32 @@ async function gh(path, opts={}){
   const e = new Error(m); e.status=r.status; throw e; }
  return j;
 }
-const getFile = (repo,path) => gh(`/repos/${repo}/contents/${path}?ref=main&t=${Date.now()}`);
-const putFile = (repo,path,contentB64,message,sha) => gh(`/repos/${repo}/contents/${path}`,{method:"PUT",body:JSON.stringify({message,content:contentB64,branch:"main",...(sha?{sha}:{})})});
+/* memoria dei file con ETag: se il file non è cambiato GitHub risponde 304, che non conta nel limite orario */
+let ETAGS = {}; try { ETAGS = JSON.parse(localStorage.getItem("mi_etag")||"{}"); } catch(_){}
+const saveEtags = () => { try { localStorage.setItem("mi_etag", JSON.stringify(ETAGS)); } catch(_){ ETAGS={}; try{localStorage.removeItem("mi_etag")}catch(__){} } };
+async function getFile(repo,path){
+ const k = repo+"|"+path, c = ETAGS[k];
+ const r = await gh(`/repos/${repo}/contents/${path}?ref=main`, {raw:true, headers: c&&c.e ? {"If-None-Match":c.e} : {}});
+ if (r.status===304 && c) return c.j;
+ if (!r.ok) { delete ETAGS[k]; await gh.fail(r); }
+ const j = await r.json(), e = r.headers.get("etag");
+ if (e && (j.size||0) < 400000) { ETAGS[k]={e,j}; saveEtags(); }
+ return j;
+}
+gh.fail = async r => { const j=await r.json().catch(()=>null); if (r.status===401 && TOKEN) forgetLogin("Il codice non è più valido. Creane uno nuovo."); let m=(j&&j.message)||("Errore "+r.status);
+ if ((r.status===403||r.status===429) && (r.headers.get("x-ratelimit-remaining")==="0" || /rate limit/i.test(m))) { const t=Number(r.headers.get("x-ratelimit-reset"))*1000; m = "GitHub ha un limite di richieste all'ora ed è stato raggiunto. Riprova "+(t?"dopo le "+new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"tra un'ora")+". Non hai perso nulla."; }
+ const e=new Error(m); e.status=r.status; throw e; };
+const putFile = async (repo,path,contentB64,message,sha) => { const r = await gh(`/repos/${repo}/contents/${path}`,{method:"PUT",body:JSON.stringify({message,content:contentB64,branch:"main",...(sha?{sha}:{})})}); delete ETAGS[repo+"|"+path]; saveEtags(); return r; };
+function forgetLogin(text){ TOKEN=""; ME=null; try{ ["mi_token","mi_me"].forEach(k=>localStorage.removeItem(k)); }catch(_){}; show("vLogin"); if(text) msg($("#loginMsg"),"err",text); }
 const siteURL = repo => { const [o,n]=repo.split("/"); return n.toLowerCase()===`${o.toLowerCase()}.github.io` ? `https://${n}/` : `https://${o.toLowerCase()}.github.io/${n}/`; };
 
 /* ---------- navigazione tra viste ---------- */
 const show = id => ["vLogin","vList","vEdit"].forEach(v=>$("#"+v).hidden = v!==id);
 async function route(){
  if (!TOKEN) return show("vLogin");
- if (!ME) { try { ME = await gh("/user"); } catch(e){ TOKEN=""; try{localStorage.removeItem("mi_token")}catch(_){}; show("vLogin"); msg($("#loginMsg"),"err","Codice non valido o scaduto. Creane uno nuovo."); return; } }
+ if (!ME) { try { ME = JSON.parse(localStorage.getItem("mi_me")||"null"); } catch(_){} }
+ if (!ME) { try { const u = await gh("/user"); ME = {login:u.login, avatar_url:u.avatar_url}; try{localStorage.setItem("mi_me",JSON.stringify(ME))}catch(_){} }
+  catch(e){ if (e.status===401) forgetLogin("Codice non valido o scaduto. Creane uno nuovo."); else { show("vLogin"); msg($("#loginMsg"),"err",e.message); } return; } }
  $("#avatar").src = ME.avatar_url; $("#login").textContent = ME.login;
  const h = location.hash.slice(1);
  if (h.startsWith("edit-")) { openEditor(h.slice(5).replace("--","/")); }
@@ -343,10 +362,10 @@ addEventListener("beforeunload", e=>{ if (dirty) { e.preventDefault(); e.returnV
 $("#fLogin").addEventListener("submit", async e=>{
  e.preventDefault(); TOKEN = $("#tok").value.trim(); ME = null;
  msg($("#loginMsg"),"info","Verifica in corso…");
- try { ME = await gh("/user"); try{localStorage.setItem("mi_token",TOKEN)}catch(_){}; msg($("#loginMsg")); $("#tok").value=""; location.hash=""; route(); }
+ try { const u = await gh("/user"); ME = {login:u.login, avatar_url:u.avatar_url}; try{localStorage.setItem("mi_token",TOKEN); localStorage.setItem("mi_me",JSON.stringify(ME))}catch(_){}; msg($("#loginMsg")); $("#tok").value=""; location.hash=""; route(); }
  catch(err){ msg($("#loginMsg"),"err","Codice non valido: "+err.message); TOKEN=""; }
 });
-$("#logout").addEventListener("click", ()=>{ try{localStorage.removeItem("mi_token")}catch(_){}; TOKEN=""; ME=null; show("vLogin"); });
+$("#logout").addEventListener("click", ()=>{ forgetLogin(); try{localStorage.removeItem("mi_etag")}catch(_){}; ETAGS={}; });
 
 /* ---------- elenco brand ---------- */
 async function loadList(){
@@ -404,7 +423,7 @@ $("#fNew").addEventListener("submit", async e=>{
  $("#nGo").disabled=true; msg($("#nMsg"));
  try {
   step(0,"run"); await gh(`/repos/${ME.login}/${TEMPLATE}/generate`,{method:"POST",body:JSON.stringify({owner:ME.login,name:rname,private:false})}); step(0,"done");
-  step(1,"run"); let f=null; for (let i=0;i<20 && !f;i++){ await sleep(1500); try{ f=await getFile(repo,"content/brand.json"); }catch(_){} } if(!f) throw new Error("La copia dei file non è arrivata. Riprova tra poco."); step(1,"done");
+  step(1,"run"); let f=null; for (let i=0;i<12 && !f;i++){ await sleep(3000); try{ f=await getFile(repo,"content/brand.json"); }catch(_){} } if(!f) throw new Error("La copia dei file non è arrivata. Riprova tra poco."); step(1,"done");
   step(2,"run"); const b = JSON.parse(b64dec(f.content)); b.name = name; await putFile(repo,"content/brand.json",b64enc(JSON.stringify(b,null,2)+"\n"),"Nome del brand: "+name,f.sha); step(2,"done");
   step(3,"run"); try { await gh(`/repos/${repo}/pages`,{method:"POST",body:JSON.stringify({build_type:"legacy",source:{branch:"main",path:"/"}})}); step(3,"done"); }
   catch(err){ step(3,"fail"); msg($("#nMsg"),"info","Sito non attivato in automatico ("+err.message+"). Attivalo da GitHub: Settings → Pages → branch main."); await sleep(2500); }
@@ -418,16 +437,24 @@ const codeOf = (ci,ti) => (MANUAL[ci].letter||"?")+String(ti+1).padStart(2,"0");
 const lab = c => c[0]+"."+c.slice(1);
 const blankT = () => ({title:"Nuova tavola",text:"",image:"",download:"",background:"bianco",specs:[],colors:[],font:""});
 
+let OPEN_SEQ = 0;
+async function siteIndex(repo){
+ // il sito è già pubblicato: lo prendo da lì (nessuna richiesta all'API); se non è ancora online uso l'API
+ try { const r = await fetch(siteURL(repo)+"index.html", {cache:"no-cache"}); if (r.ok) return await r.text(); } catch(_){}
+ return b64dec((await getFile(repo,"index.html")).content);
+}
 async function openEditor(repo){
+ const my = ++OPEN_SEQ;
  show("vEdit"); setMV("tree"); REPO = repo; $("#eTitle").textContent = repo.split("/")[1]; $("#eSite").href = siteURL(repo);
  $("#form").innerHTML = `<p class="hint">Caricamento…</p>`; $("#tree").innerHTML=""; MEDIA={}; pvReady=false;
  try {
-  const [bf,mf,ix] = await Promise.all(["content/brand.json","content/manual.json","index.html"].map(p=>getFile(repo,p)));
+  const [bf,mf,ix] = await Promise.all([getFile(repo,"content/brand.json"), getFile(repo,"content/manual.json"), siteIndex(repo)]);
+  if (my !== OPEN_SEQ) return;
   BRAND = JSON.parse(b64dec(bf.content)); MANUAL = JSON.parse(b64dec(mf.content));
   MANUAL.forEach(c=>{ c.tavole=c.tavole||[]; c.tavole.forEach(t=>{ t.specs=t.specs||[]; t.colors=t.colors||[]; }); });
   SHA = {brand:bf.sha, manual:mf.sha}; SAVED = {brand:JSON.stringify(BRAND), manual:JSON.stringify(MANUAL)};
-  setDirty(); SEL={t:"brand"}; OPEN=new Set(); renderTree(); renderForm(); loadPreview(b64dec(ix.content));
- } catch(e){ $("#form").innerHTML = `<div class="msg err">Impossibile aprire il manuale: ${esc(e.message)}</div>`; }
+  setDirty(); SEL={t:"brand"}; OPEN=new Set(); renderTree(); renderForm(); loadPreview(ix);
+ } catch(e){ if (my !== OPEN_SEQ) return; $("#form").innerHTML = `<div class="msg err">Impossibile aprire il manuale: ${esc(e.message)}</div>`; }
 }
 $("#back").addEventListener("click", ()=>{ location.hash=""; });
 
