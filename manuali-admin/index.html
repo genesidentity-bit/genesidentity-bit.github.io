@@ -311,7 +311,13 @@ async function gh(path, opts={}){
  const r = await fetch("https://api.github.com"+path, {...opts, headers:{Authorization:"Bearer "+TOKEN, Accept:"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28", ...(opts.body?{"Content-Type":"application/json"}:{})}});
  if (r.status===204) return null;
  const j = await r.json().catch(()=>null);
- if (!r.ok) { const e = new Error((j&&j.message)||("Errore "+r.status)); e.status=r.status; throw e; }
+ if (!r.ok) {
+  let m=(j&&j.message)||("Errore "+r.status);
+  if ((r.status===403||r.status===429) && (r.headers.get("x-ratelimit-remaining")==="0" || /rate limit/i.test(m))) {
+   const t=Number(r.headers.get("x-ratelimit-reset"))*1000;
+   m = "GitHub ha un limite di richieste all'ora ed è stato raggiunto. Riprova "+(t?"dopo le "+new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"tra un'ora")+". Non hai perso nulla.";
+  }
+  const e = new Error(m); e.status=r.status; throw e; }
  return j;
 }
 const getFile = (repo,path) => gh(`/repos/${repo}/contents/${path}?ref=main&t=${Date.now()}`);
@@ -345,9 +351,16 @@ async function loadList(){
  const grid = $("#grid"); grid.innerHTML = `<div class="empty">Caricamento dei manuali…</div>`; msg($("#listMsg"));
  try {
   const repos = (await gh("/user/repos?per_page=100&affiliation=owner&sort=updated")).filter(r=>!r.archived);
+  // cache: rilegge brand.json solo se il repository è cambiato (meno richieste a GitHub)
+  let cache={}; try{ cache=JSON.parse(localStorage.getItem("mi_cache")||"{}"); }catch(_){}
+  const next={};
   const found = (await Promise.all(repos.map(async r=>{
-   try { const f = await getFile(r.full_name,"content/brand.json"); return {repo:r.full_name, brand:JSON.parse(b64dec(f.content)), updated:r.pushed_at, tpl:r.is_template}; } catch(e){ return null; }
+   const c=cache[r.full_name];
+   if (c && c.p===r.pushed_at){ next[r.full_name]=c; return c.b ? {repo:r.full_name, brand:c.b, updated:r.pushed_at, tpl:r.is_template} : null; }
+   try { const f = await getFile(r.full_name,"content/brand.json"); const b=JSON.parse(b64dec(f.content)); next[r.full_name]={p:r.pushed_at,b}; return {repo:r.full_name, brand:b, updated:r.pushed_at, tpl:r.is_template}; }
+   catch(e){ if(e.status===404) next[r.full_name]={p:r.pushed_at,b:null}; else if(c) next[r.full_name]=c; return null; }
   }))).filter(Boolean);
+  try{ localStorage.setItem("mi_cache", JSON.stringify(next)); }catch(_){}
   found.sort((a,b)=>(b.tpl?1:0)-(a.tpl?1:0));
   if (!found.length) { grid.innerHTML = `<div class="empty">Nessun manuale ancora. Premi "Nuovo brand" per crearne uno.</div>`; return; }
   grid.innerHTML = found.map(f=>`<article class="bc${f.tpl?" tpl":""}">
@@ -355,7 +368,7 @@ async function loadList(){
    <div><h2>${f.tpl?"Modello · ":""}${esc(f.brand.name||f.repo)}</h2>${f.tpl?`<div class="hint" style="margin:2px 0 4px">Le modifiche valgono per i nuovi brand creati da qui, non per quelli esistenti.</div>`:""}<div class="repo">${esc(f.repo.split("/")[1])} · aggiornato il ${new Date(f.updated).toLocaleDateString("it-IT")}</div></div>
    <div class="acts"><a class="btn pri sm" href="#edit-${esc(f.repo.replace("/","--"))}">Modifica</a><a class="btn sm" href="${esc(siteURL(f.repo))}" target="_blank" rel="noopener">Apri sito</a>${f.tpl?"":`<button type="button" class="btn sm danger" data-del="${esc(f.repo)}" data-name="${esc(f.brand.name||f.repo)}" style="margin-left:auto" aria-label="Elimina manuale">Elimina</button>`}</div>
   </article>`).join("");
- } catch(e){ grid.innerHTML=""; msg($("#listMsg"),"err","Impossibile leggere i repository: "+e.message); }
+ } catch(e){ grid.innerHTML=""; msg($("#listMsg"),"err",/limite di richieste/.test(e.message)?e.message:"Impossibile leggere i repository: "+e.message); }
 }
 
 /* ---------- elimina manuale ---------- */
