@@ -424,6 +424,7 @@ function setDirty(){
 let pvT; function changed(){ setDirty(); clearTimeout(pvT); pvT=setTimeout(sendPreview,120); }
 
 /* --- albero a sinistra --- */
+function delTvCh(ci){ const c=MANUAL[ci], n=c.tavole.length; if(!n) return toast("Il capitolo non ha tavole."); if(!confirm(`Eliminare le ${n} tavole del capitolo ${c.letter}? Il capitolo resta. Non è definitivo finché non premi Pubblica.`)) return; c.tavole=[]; SEL={t:"ch",c:ci}; changed(); renderTree(); renderForm(); sendPreview(); toast(`Tavole del capitolo ${c.letter} eliminate: premi Pubblica per confermare`); }
 function renderTree(){
  const t = $("#tree");
  if (SEL.t==="tv") OPEN.add(SEL.c);
@@ -432,10 +433,9 @@ function renderTree(){
  <div class="ttl ttl2" style="margin-top:14px"><span>Capitoli e tavole</span>${MANUAL.length?`<button class="tgl" id="tglAll">${OPEN.size===MANUAL.length?"Chiudi tutti":"Apri tutti"}</button>`:""}</div>` +
  MANUAL.map((c,ci)=>`<div class="ch${OPEN.has(ci)?" open":""}">${it(SEL.t==="ch"&&SEL.c===ci,`data-k="ch" data-c="${ci}" aria-expanded="${OPEN.has(ci)}"`,c.letter,(c.title||"Capitolo"),true).replace("</div>",`<span class="chev" aria-hidden="true">›</span><span class="cnt">${c.tavole.length}</span></div>`)}
   <div class="tv"${OPEN.has(ci)?"":" hidden"}>${c.tavole.map((tv,ti)=>it(SEL.t==="tv"&&SEL.c===ci&&SEL.i===ti,`data-k="tv" data-c="${ci}" data-i="${ti}"`,lab(codeOf(ci,ti)),tv.title||"Tavola",true)).join("")}
-  <button class="add" data-add="${ci}">+ Aggiungi tavola</button></div></div>`).join("") +
+  <button class="add" data-add="${ci}">+ Aggiungi tavola</button>${c.tavole.length?`<button class="add danger" data-delch="${ci}">Elimina le tavole del capitolo ${esc(c.letter)}</button>`:""}</div></div>`).join("") +
  `<button class="add" style="margin-left:0;width:100%" id="addCh">+ Aggiungi capitolo</button>
  <div class="ttl" style="margin-top:22px">Elimina in blocco</div>
- <button class="add danger" style="margin-left:0;width:100%" id="delAllTv">Elimina tutte le tavole</button>
  <button class="add danger" style="margin-left:0;width:100%" id="delAllCh">Elimina tutti i capitoli</button>`;
 }
 /* iPhone: una vista alla volta */
@@ -448,6 +448,7 @@ $("#tree").addEventListener("click", e=>{
  if (add){ const ci=+add.dataset.add; MANUAL[ci].tavole.push(blankT()); SEL={t:"tv",c:ci,i:MANUAL[ci].tavole.length-1}; changed(); renderTree(); renderForm(); return; }
  if (e.target.closest("#tglAll")){ OPEN = OPEN.size===MANUAL.length ? new Set() : new Set(MANUAL.map((_,i)=>i)); if(OPEN.size===0 && SEL.t==="tv") SEL={t:"ch",c:SEL.c}; renderTree(); renderForm(); return; }
  if (e.target.closest("#addCh")){ const used=new Set(MANUAL.map(c=>c.letter)); const L=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(l=>!used.has(l))||"Z"; MANUAL.push({letter:L,title:"Nuovo capitolo",intro:"",tavole:[]}); SEL={t:"ch",c:MANUAL.length-1}; OPEN.add(MANUAL.length-1); changed(); renderTree(); renderForm(); return; }
+ const dch = e.target.closest("[data-delch]"); if (dch){ delTvCh(+dch.dataset.delch); return; }
  if (e.target.closest("#delAllTv")){ const n=MANUAL.reduce((a,c)=>a+c.tavole.length,0); if(!n) return toast("Non ci sono tavole."); if(confirm(`Eliminare tutte le ${n} tavole? I capitoli restano. Non è definitivo finché non premi Pubblica.`)){ MANUAL.forEach(c=>c.tavole=[]); SEL={t:"brand"}; changed(); renderTree(); renderForm(); sendPreview(); toast("Tavole eliminate: premi Pubblica per confermare"); } return; }
  if (e.target.closest("#delAllCh")){ if(!MANUAL.length) return toast("Non ci sono capitoli."); if(confirm(`Eliminare tutti i ${MANUAL.length} capitoli con le loro tavole? Non è definitivo finché non premi Pubblica.`)){ MANUAL.length=0; SEL={t:"brand"}; changed(); renderTree(); renderForm(); sendPreview(); toast("Capitoli eliminati: premi Pubblica per confermare"); } return; }
  const it = e.target.closest(".it"); if (!it) return;
@@ -512,7 +513,7 @@ function renderForm(){
   F.innerHTML = `<h2>Capitolo ${esc(c.letter)}</h2><p class="sub">${c.tavole.length} tavole · trascina le voci a sinistra per cambiare l'ordine.</p>
   <div class="row2" style="grid-template-columns:90px 1fr">${fText("c.letter","Lettera",c.letter)}${fText("c.title","Titolo",c.title)}</div>
   ${fArea("c.intro","Nota introduttiva (facoltativa)",c.intro||"","Appare dopo la copertina del capitolo.")}
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="addTv">+ Aggiungi tavola</button><button class="btn sm danger" data-act="delCh">Elimina capitolo</button></div>`;
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="addTv">+ Aggiungi tavola</button>${c.tavole.length?`<button class="btn sm danger" data-act="delTvCh">Elimina le ${c.tavole.length} tavole</button>`:""}<button class="btn sm danger" data-act="delCh">Elimina capitolo</button></div>`;
  } else {
   const t=MANUAL[SEL.c].tavole[SEL.i];
   F.innerHTML = `<h2>${esc(lab(codeOf(SEL.c,SEL.i)))} ${esc(t.title)}</h2><p class="sub">Capitolo ${esc(MANUAL[SEL.c].letter)}. ${esc(MANUAL[SEL.c].title)} · la numerazione segue l'ordine.</p>
@@ -567,6 +568,7 @@ $("#form").addEventListener("click", e=>{
  if (a==="addTv"){ MANUAL[SEL.c].tavole.push(blankT()); SEL={t:"tv",c:SEL.c,i:MANUAL[SEL.c].tavole.length-1}; renderTree(); renderForm(); changed(); }
  if (a==="upTv"||a==="dnTv"){ const d=a==="upTv"?-1:1, L=MANUAL[SEL.c].tavole, j=SEL.i+d; if(j<0||j>=L.length) return; [L[SEL.i],L[j]]=[L[j],L[SEL.i]]; SEL.i=j; renderTree(); renderForm(); changed(); return; }
  if (a==="delTv" && confirm(`Eliminare la tavola "${t.title}"? Il file caricato resta nella cartella uploads.`)){ MANUAL[SEL.c].tavole.splice(SEL.i,1); SEL={t:"ch",c:SEL.c}; renderTree(); renderForm(); changed(); }
+ if (a==="delTvCh"){ delTvCh(SEL.c); return; }
  if (a==="delCh" && confirm(`Eliminare il capitolo ${MANUAL[SEL.c].letter} con tutte le sue tavole?`)){ MANUAL.splice(SEL.c,1); SEL={t:"brand"}; OPEN=new Set(); renderTree(); renderForm(); changed(); }
 });
 /* caricamento file: va subito nel repository (cartella uploads) */
