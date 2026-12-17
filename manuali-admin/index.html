@@ -371,7 +371,7 @@ $("#logout").addEventListener("click", ()=>{ forgetLogin(); try{localStorage.rem
 async function loadList(){
  const grid = $("#grid"); grid.innerHTML = `<div class="empty">Caricamento dei manuali…</div>`; msg($("#listMsg"));
  try {
-  const repos = (await gh("/user/repos?per_page=100&affiliation=owner&sort=updated")).filter(r=>!r.archived);
+  const repos = (await gh("/user/repos?per_page=100&affiliation=owner&sort=updated")).filter(r=>!r.archived && (r.is_template || (r.topics||[]).includes("manuale-brand")));
   // cache: rilegge brand.json solo se il repository è cambiato (meno richieste a GitHub)
   let cache={}; try{ cache=JSON.parse(localStorage.getItem("mi_cache")||"{}"); }catch(_){}
   const next={};
@@ -424,7 +424,7 @@ $("#fNew").addEventListener("submit", async e=>{
  try {
   step(0,"run"); await gh(`/repos/${ME.login}/${TEMPLATE}/generate`,{method:"POST",body:JSON.stringify({owner:ME.login,name:rname,private:false})}); step(0,"done");
   step(1,"run"); let f=null; for (let i=0;i<12 && !f;i++){ await sleep(3000); try{ f=await getFile(repo,"content/brand.json"); }catch(_){} } if(!f) throw new Error("La copia dei file non è arrivata. Riprova tra poco."); step(1,"done");
-  step(2,"run"); const b = JSON.parse(b64dec(f.content)); b.name = name; await putFile(repo,"content/brand.json",b64enc(JSON.stringify(b,null,2)+"\n"),"Nome del brand: "+name,f.sha); step(2,"done");
+  step(2,"run"); await gh(`/repos/${repo}/topics`,{method:"PUT",body:JSON.stringify({names:["manuale-brand"]})}).catch(()=>{}); const b = JSON.parse(b64dec(f.content)); b.name = name; await putFile(repo,"content/brand.json",b64enc(JSON.stringify(b,null,2)+"\n"),"Nome del brand: "+name,f.sha); step(2,"done");
   step(3,"run"); try { await gh(`/repos/${repo}/pages`,{method:"POST",body:JSON.stringify({build_type:"legacy",source:{branch:"main",path:"/"}})}); step(3,"done"); }
   catch(err){ step(3,"fail"); msg($("#nMsg"),"info","Sito non attivato in automatico ("+err.message+"). Attivalo da GitHub: Settings → Pages → branch main."); await sleep(2500); }
   dNew.close(); location.hash = "edit-"+repo.replace("/","--");
